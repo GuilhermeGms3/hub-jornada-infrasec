@@ -1,3 +1,4 @@
+import { KcnaLocalLab } from './KcnaLocalLab';
 import { CcnaSupport, SubnetTrainer, RoomLab } from './Intensive';
 import { NodeFailureLab, ServiceEndpointsLab } from './KcnaLab';
 import { useEffect, useState } from 'react';
@@ -434,8 +435,18 @@ function Reader({
       {lesson.id === 'subnet-28' && <SubnetTrainer />}
       {lesson.id === 'monitor-room' && <RoomLab />}
       {lesson.id === 'connectivity' && <FlowDiagram />}
-      {lesson.id === 'kcna-node-failure' && <NodeFailureLab />}
-      {lesson.id === 'kcna-service-endpoints' && <ServiceEndpointsLab />}
+      {lesson.id === 'kcna-node-failure' && (
+        <>
+          <NodeFailureLab />
+          <KcnaLocalLab kind="node" />
+        </>
+      )}
+      {lesson.id === 'kcna-service-endpoints' && (
+        <>
+          <ServiceEndpointsLab />
+          <KcnaLocalLab kind="service" />
+        </>
+      )}
       {['fort-policy', 'firewall'].includes(lesson.id) && <PolicyWalkthrough />}
       <section className="worked-example">
         <h2>Exemplo resolvido</h2>

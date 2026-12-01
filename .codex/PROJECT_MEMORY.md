@@ -1,5 +1,8 @@
 # Project Memory
 
+## KCNA com cluster local
+- Semanas 4 e 5 incluem roteiro kind/kubectl e correção de listas JSON antes/depois. Manifests em labs/kcna-kind. Teste real em kind 0.30/Kubernetes 1.34: reposição após perda de worker e tráfego HTTP após correção do selector. Ambas as evidências reais passaram no Hub. Cluster de bancada ativo e workloads resetados.
+
 ## Piloto Kubernetes Visual na KCNA
 - Semanas 4 e 5: falha de nó com engine/nodefail MIT adaptados a ES modules do commit d48889e e bancada autoral de Service/EndpointSlices com atribuição CC BY. Correções persistem no histórico existente e a simulação é temporária. Avaliação e escopo em docs/quality/KUBERNETES_VISUAL_EVALUATION.md.
 
