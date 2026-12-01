@@ -1,3 +1,4 @@
+import type { LabId, LabResult } from './lab-records';
 import type { Option } from '../domain/types';
 
 export interface StudyLesson {
@@ -39,6 +40,7 @@ export interface CertificationProgress {
   route: string;
   read: string[];
   notes: Record<string, string>;
+  labs?: Partial<Record<LabId, LabResult>>;
   attempts: {
     id: string;
     certificationId: string;

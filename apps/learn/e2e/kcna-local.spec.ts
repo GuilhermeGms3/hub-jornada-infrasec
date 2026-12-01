@@ -6,10 +6,15 @@ test('KCNA local corrige JSON no navegador e invalida o resultado ao editar', as
   const lab = page.getByRole('region', { name: 'Cluster local · falha de nó' });
   const correct = lab.getByRole('button', { name: 'Corrigir evidências' });
   await expect(correct).toBeDisabled();
-  await lab.getByLabel('Antes').fill('texto inválido');
-  await lab.getByLabel('Depois').fill('{"kind":"List","items":[]}');
+  const json = (text: string) => ({
+    name: 'coleta.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(text),
+  });
+  await lab.getByLabel('Arquivo Antes').setInputFiles(json('texto inválido'));
+  await lab.getByLabel('Arquivo Depois').setInputFiles(json('{"kind":"List","items":[]}'));
   await correct.click();
-  await expect(lab.getByRole('status')).toContainText('Cole as duas listas JSON');
+  await expect(lab.getByRole('alert')).toContainText('Importe os dois arquivos JSON');
   const node = (name: string, status: string) => ({
     kind: 'Node',
     metadata: { name },
@@ -31,13 +36,41 @@ test('KCNA local corrige JSON no navegador e invalida o resultado ao editar', as
     kind: 'List',
     items: [node(worker, 'Unknown'), node(spare, 'True'), pod(spare, 'uid-replacement')],
   });
-  await lab.getByLabel('Antes').fill(before);
-  await expect(lab.getByRole('status')).toHaveCount(0);
-  await lab.getByLabel('Depois').fill(before);
+  await lab.getByLabel('Arquivo Antes').setInputFiles(json(before));
+  await lab.getByLabel('Arquivo Depois').setInputFiles(json(before));
   await correct.click();
   await expect(lab.getByRole('status')).toContainText('Revise as evidências');
-  await lab.getByLabel('Depois').fill(after);
+  await lab.getByLabel('Arquivo Antes').setInputFiles(json(before));
+  await lab.getByLabel('Arquivo Depois').setInputFiles(json(after));
   await correct.click();
   await expect(lab.getByRole('status')).toContainText('Evidências compatíveis');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('CCNA importa TXT e retoma a última correção pela certificação', async ({ page }) => {
+  await page.goto('/#/certificacao/ccna/semana/6');
+  const lab = page.getByRole('region', { name: 'Importação e correção do laboratório' });
+  const file = lab.getByLabel('Arquivo da bancada');
+  await file.setInputFiles({
+    name: 'errado.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{}'),
+  });
+  await expect(lab.getByText('Escolha um .txt com conteúdo e até 160 kB.')).toBeVisible();
+  await file.setInputFiles({
+    name: 'ospf.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from(
+      '2.2.2.2 1 FULL/DR 00:00:39 10.0.12.2 Gi0/1\nO 192.168.20.0/24 [110/2] via 10.0.12.2, Gi0/1',
+    ),
+  });
+  await lab.getByRole('button', { name: 'Corrigir evidências' }).click();
+  await expect(lab.getByText('Evidências compatíveis com o resultado esperado.')).toBeVisible();
+  await page.goto('/#/certificacao/ccna');
+  const resume = page.getByRole('region', { name: 'Correções dos laboratórios' });
+  await expect(resume).toContainText('2/2 critérios confirmados');
+  await resume.getByRole('link', { name: 'OSPFv2' }).click();
+  await expect(lab.getByText(/Última correção salva/)).toBeVisible();
+  const envelope = await page.evaluate(() => localStorage.getItem('infrasec-learn:v1'));
+  expect(envelope).not.toContain('10.0.12.2');
 });

@@ -1,3 +1,4 @@
+import { labCheckCount, labIds, type LabId, type LabResult } from './lab-records';
 import type { CertificationProgress } from './types';
 import { certificationById, certificationRoute, lessonIndex } from './catalog';
 
@@ -76,6 +77,36 @@ export function submitComprehension(
     ],
   };
 }
+export function saveLabResult(
+  progress: CertificationProgress,
+  id: LabId,
+  passed: boolean[],
+  at = new Date().toISOString(),
+): CertificationProgress {
+  const result: LabResult = { version: 1, at, passed };
+  validateLabResult(id, result);
+  return { ...progress, labs: { ...progress.labs, [id]: result } };
+}
+
+function validateLabResult(id: LabId, value: unknown) {
+  const result = value as Partial<LabResult> | null;
+  if (
+    !result ||
+    typeof result !== 'object' ||
+    Array.isArray(result) ||
+    Object.keys(result).some((key) => !['version', 'at', 'passed'].includes(key)) ||
+    result.version !== 1 ||
+    typeof result.at !== 'string' ||
+    result.at.length > 32 ||
+    !Number.isFinite(Date.parse(result.at)) ||
+    !Array.isArray(result.passed) ||
+    result.passed.length !== labCheckCount(id) ||
+    result.passed.some((pass) => typeof pass !== 'boolean')
+  ) {
+    throw new Error('Correção de laboratório incompatível.');
+  }
+}
+
 export function validateCertifications(value: unknown): asserts value is CertificationProgress {
   function object(v: unknown, keys: string[]): asserts v is Record<string, unknown> {
     if (
@@ -90,7 +121,7 @@ export function validateCertifications(value: unknown): asserts value is Certifi
     if (typeof v !== 'string' || v.length > max)
       throw new Error('Texto inválido nas certificações.');
   }
-  object(value, ['version', 'route', 'read', 'notes', 'attempts']);
+  object(value, ['version', 'route', 'read', 'notes', 'attempts', 'labs']);
   if (value.version !== 1 || typeof value.route !== 'string' || !certificationRoute(value.route))
     throw new Error('Roteiro ou versão de certificações desconhecido.');
   if (
@@ -100,6 +131,12 @@ export function validateCertifications(value: unknown): asserts value is Certifi
     value.read.some((id) => typeof id !== 'string' || !lessonIndex.has(id))
   )
     throw new Error('Leituras de certificações inválidas.');
+  if (value.labs !== undefined) {
+    object(value.labs, [...labIds]);
+    for (const id of labIds) {
+      if (Object.hasOwn(value.labs, id)) validateLabResult(id, value.labs[id]);
+    }
+  }
   const keys = [...certificationById.values()].flatMap((c) =>
     c.weeks.map((w) => noteKey(c.id, w.number)),
   );

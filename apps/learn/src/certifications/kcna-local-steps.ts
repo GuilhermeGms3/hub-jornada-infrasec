@@ -10,7 +10,6 @@ ${k} get nodes`;
 export const localLabs = {
   node: {
     title: 'Cluster local · falha de nó',
-    collect: collectNode,
     steps: [
       {
         title: 'Posicione a API no primeiro worker',
@@ -24,8 +23,8 @@ ${k} uncordon infrasec-kcna-worker2`,
       },
       {
         title: 'Colete o estado inicial',
-        hint: 'Reserve a lista JSON para o campo Antes. Identifique o UID e o nó do Pod que está Ready.',
-        command: collectNode,
+        hint: 'O comando grava kcna-node-antes.json para importar no campo Antes. Identifique o UID e o nó do Pod que está Ready.',
+        command: `${collectNode} | Set-Content -Encoding utf8 (Join-Path ([IO.Path]::GetTempPath()) 'kcna-node-antes.json')`,
       },
       {
         title: 'Pare o worker e acompanhe a reposição',
@@ -37,7 +36,7 @@ ${k} -n kcna-node get pods -o wide --watch`,
       {
         title: 'Colete a falha e a recuperação da API',
         hint: 'Mantenha o primeiro worker parado até capturar o JSON. Compare o UID, o nó e a condição Ready. O Pod antigo pode continuar visível com deletionTimestamp.',
-        command: collectNode,
+        command: `${collectNode} | Set-Content -Encoding utf8 (Join-Path ([IO.Path]::GetTempPath()) 'kcna-node-depois.json')`,
       },
       {
         title: 'Reative o worker',
@@ -49,7 +48,6 @@ ${k} wait --for=condition=Ready node/infrasec-kcna-worker --timeout=180s`,
   },
   service: {
     title: 'Cluster local · Service sem endpoints',
-    collect: collectService,
     steps: [
       {
         title: 'Crie o workload e o Service',
@@ -61,8 +59,8 @@ ${k} -n kcna-service get endpointslices -l kubernetes.io/service-name=portal`,
       },
       {
         title: 'Colete antes e confirme a falha de tráfego',
-        hint: 'Cole a primeira saída JSON em Antes. O cliente temporário deve falhar ou expirar, mesmo com DNS e ClusterIP presentes. A imagem é a mesma do workload.',
-        command: `${collectService}
+        hint: 'O comando grava kcna-service-antes.json para importar no campo Antes. O cliente temporário deve falhar ou expirar, mesmo com DNS e ClusterIP presentes. A imagem é a mesma do workload.',
+        command: `${collectService} | Set-Content -Encoding utf8 (Join-Path ([IO.Path]::GetTempPath()) 'kcna-service-antes.json')
 ${k} -n kcna-service run cliente --rm -i --restart=Never --image=nginx:1.28-alpine --command -- wget -T 4 -O - http://portal`,
       },
       {
@@ -73,9 +71,9 @@ ${k} -n kcna-service get endpointslices -l kubernetes.io/service-name=portal -o 
       },
       {
         title: 'Valide o tráfego e colete depois',
-        hint: 'O wget deve retornar a página padrão do nginx. Cole somente o JSON do último comando no campo Depois. Se o EndpointSlice ainda estiver vazio, aguarde alguns segundos e repita a coleta.',
+        hint: 'O wget deve retornar a página padrão do nginx. O último comando grava kcna-service-depois.json para importar no campo Depois. Se o EndpointSlice ainda estiver vazio, aguarde alguns segundos e repita a coleta.',
         command: `${k} -n kcna-service run cliente --rm -i --restart=Never --image=nginx:1.28-alpine --command -- wget -T 4 -O - http://portal
-${collectService}`,
+${collectService} | Set-Content -Encoding utf8 (Join-Path ([IO.Path]::GetTempPath()) 'kcna-service-depois.json')`,
       },
     ],
   },

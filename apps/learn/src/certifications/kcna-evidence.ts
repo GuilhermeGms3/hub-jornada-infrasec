@@ -1,3 +1,4 @@
+import type { LabCorrection } from './lab-records';
 type RecordValue = Record<string, unknown>;
 type Kind = 'node' | 'service';
 
@@ -14,7 +15,7 @@ function list(value: unknown): unknown[] {
 function read(input: string): RecordValue[] | null {
   try {
     if (input.length > 160_000) return null;
-    const parsed = object(JSON.parse(input));
+    const parsed = object(JSON.parse(input.replace(/^\uFEFF/, '')));
     return parsed.kind === 'List' && Array.isArray(parsed.items) ? parsed.items.map(object) : null;
   } catch {
     return null;
@@ -135,13 +136,16 @@ function serviceChecks(before: RecordValue[], after: RecordValue[]) {
   ];
 }
 
-export function correctKcnaEvidence(kind: Kind, before: string, after: string) {
+export function kcnaCriteria(kind: Kind) {
+  return kind === 'node' ? nodeChecks([], []) : serviceChecks([], []);
+}
+
+export function correctKcnaEvidence(kind: Kind, before: string, after: string): LabCorrection {
   const initial = read(before);
   const final = read(after);
   if (!initial || !final) {
     return {
-      error:
-        'Cole as duas listas JSON completas geradas pelos comandos de coleta, sem o prompt do terminal.',
+      error: 'Importe os dois arquivos JSON completos gerados pelos comandos de coleta.',
     };
   }
   return { checks: kind === 'node' ? nodeChecks(initial, final) : serviceChecks(initial, final) };

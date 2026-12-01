@@ -6,7 +6,7 @@ Os passos e a correção estão no Guia de certificações → KCNA. Abra **Falh
 - `node.yaml` cria um Deployment em namespace dedicada. As tolerâncias de 10 segundos reduzem o tempo do exercício e são contadas após o taint. O tempo de detecção da perda do nó vem do cluster.
 - `service.yaml` cria um Deployment e um Service ClusterIP cujo selector inicial procura outro label.
 
-A criação usa `--kubeconfig` para escrever no diretório temporário, fora do repositório. A correção recebe as listas JSON de recursos de estudo e verifica os sinais esperados no navegador. O resultado depende das listas coladas e elas ficam na memória da página.
+A criação usa `--kubeconfig` para escrever no diretório temporário, fora do repositório. Os comandos de coleta gravam os JSONs de antes e depois em `%TEMP%`. No Hub, selecione os arquivos em **Importar e corrigir evidências**. A análise acontece no navegador e guarda apenas a data e os critérios da última correção, inclusive no backup. A página da certificação dá acesso às correções salvas.
 
 ## Validação em Kubernetes 1.34.0
 

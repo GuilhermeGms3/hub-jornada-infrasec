@@ -40,8 +40,10 @@ Veja também a [avaliação do Kubernetes Visual](docs/quality/KUBERNETES_VISUAL
 Semanas 4 e 5 incluem falha de nó e Service sem endpoints, com previsão, inspeção,
 correção e teste dentro do Hub. Motor de falha adaptado do Kubernetes Visual.
 Veja [escopo e atribuição](docs/quality/KUBERNETES_VISUAL_EVALUATION.md).
-As mesmas aulas incluem prática com kubectl em cluster kind local. O Hub corrige
-os JSONs de antes e depois. Veja [a bancada local](labs/kcna-kind/README.md).
+As mesmas aulas incluem prática com kubectl em cluster kind local. Os comandos
+geram dois JSONs em %TEMP%, importados pelo seletor de arquivos. Os labs CCNA
+das semanas 2, 3, 5 e 6 importam TXT de CLI. A última correção de cada lab
+fica no progresso e no backup. Veja [a bancada local](labs/kcna-kind/README.md).
 
 ### Expansão da Semana 1
 

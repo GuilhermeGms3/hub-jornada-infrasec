@@ -1,5 +1,9 @@
 # Project Memory
 
+## Importação de evidências KCNA e CCNA
+- KCNA gera JSON antes/depois em %TEMP%. CCNA semanas 2/3/5/6 aceita TXT de CLI para /28, rotas estáticas, Rapid PVST+ e OSPFv2. Apenas a última correção por lab fica no envelope/backup, com campo opcional e validação por ID, versão e critérios. Arquivos não persistidos.
+- As duas duplas de JSON reais do kind passaram na importação, recarga e restauração em outro contexto de navegador. A CLI CCNA foi testada com saídas de referência, sem equipamento ou Packet Tracer neste lote.
+
 ## KCNA com cluster local
 - Semanas 4 e 5 incluem roteiro kind/kubectl e correção de listas JSON antes/depois. Manifests em labs/kcna-kind. Teste real em kind 0.30/Kubernetes 1.34: reposição após perda de worker e tráfego HTTP após correção do selector. Ambas as evidências reais passaram no Hub. Cluster de bancada ativo e workloads resetados.
 

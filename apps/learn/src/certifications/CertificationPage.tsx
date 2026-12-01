@@ -1,3 +1,6 @@
+import { labIds, labLocations } from './lab-records';
+import { ccnaEvidence, ccnaChecks, correctCcnaEvidence } from './ccna-evidence';
+import { LabEvidenceImport } from './LabEvidenceImport';
 import { KcnaLocalLab } from './KcnaLocalLab';
 import { CcnaSupport, SubnetTrainer, RoomLab } from './Intensive';
 import { NodeFailureLab, ServiceEndpointsLab } from './KcnaLab';
@@ -140,6 +143,9 @@ function Catalog({ store, practice }: { store: LearningStore; practice: boolean 
 }
 
 function Overview({ cert, store }: { cert: Certification; store: LearningStore }) {
+  const savedLabs = labIds.filter(
+    (id) => labLocations[id][0] === cert.id && store.envelope.certifications?.labs?.[id],
+  );
   const uniqueLessons = [...new Set(cert.weeks.flatMap((w) => w.lessons))];
   const read = uniqueLessons.filter((id) =>
     store.envelope.certifications?.read.includes(id),
@@ -164,6 +170,29 @@ function Overview({ cert, store }: { cert: Certification; store: LearningStore }
       <a className="button primary" href={certificationHref(cert.id, 1)}>
         Começar Semana 1
       </a>
+      {savedLabs.length > 0 && (
+        <section aria-label="Correções dos laboratórios">
+          <h2>Retomar correções dos labs</h2>
+          <ul>
+            {savedLabs.map((id) => {
+              const [certId, week, lesson] = labLocations[id];
+              const saved = store.envelope.certifications!.labs![id]!;
+              const title =
+                id === 'kcna-node'
+                  ? 'Falha de nó'
+                  : id === 'kcna-service'
+                    ? 'Service sem endpoints'
+                    : ccnaEvidence[id].title;
+              return (
+                <li key={id}>
+                  <a href={certificationHref(certId, week, lesson)}>{title}</a> ·{' '}
+                  {saved.passed.filter(Boolean).length}/{saved.passed.length} critérios confirmados
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
       <h2>Seu roteiro de 12 semanas</h2>
       <p>
         Avance por objetivo, não por obrigação de terminar em sete dias. Cada semana reúne
@@ -225,6 +254,12 @@ function Week({
   store: LearningStore;
 }) {
   const p = store.envelope.certifications || initialCertifications();
+  const ccnaLab =
+    cert.id === 'ccna'
+      ? (Object.keys(ccnaEvidence) as (keyof typeof ccnaEvidence)[]).find(
+          (id) => ccnaEvidence[id].week === week.number,
+        )
+      : undefined;
   const key = noteKey(cert.id, week.number);
   const note = p.notes[key] || '';
   const [error, setError] = useState('');
@@ -242,6 +277,27 @@ function Week({
         </p>
       )}
       {cert.id === 'ccna' && <CcnaSupport week={week.number} />}
+      {ccnaLab && (
+        <section className="available-unit">
+          <h2>Evidências · {ccnaEvidence[ccnaLab].title}</h2>
+          <p>
+            {ccnaEvidence[ccnaLab].commands} Copie somente a saída em um arquivo TXT UTF-8 ou use o
+            log de sessão. Use uma coleta nova, com os endereços da receita.
+          </p>
+          <LabEvidenceImport
+            key={ccnaLab}
+            id={ccnaLab}
+            store={store}
+            fields={[{ label: 'Arquivo da bancada', extension: '.txt' }]}
+            criteria={ccnaChecks(ccnaLab, '')}
+            correct={([input]) => correctCcnaEvidence(ccnaLab, input)}
+          />
+          <p className="scope-note">
+            A correção reconhece saídas de CLI da topologia proposta. Acompanhe falha e recuperação
+            usando a receita da semana.
+          </p>
+        </section>
+      )}
       <h2>Estude aqui</h2>
       <ul className="cert-lesson-links">
         {week.lessons.map((id) => (
@@ -438,13 +494,13 @@ function Reader({
       {lesson.id === 'kcna-node-failure' && (
         <>
           <NodeFailureLab />
-          <KcnaLocalLab kind="node" />
+          <KcnaLocalLab kind="node" store={store} />
         </>
       )}
       {lesson.id === 'kcna-service-endpoints' && (
         <>
           <ServiceEndpointsLab />
-          <KcnaLocalLab kind="service" />
+          <KcnaLocalLab kind="service" store={store} />
         </>
       )}
       {['fort-policy', 'firewall'].includes(lesson.id) && <PolicyWalkthrough />}
