@@ -6,7 +6,7 @@
 
 **Guia de certificações** agora abre 16 roteiros próprios de 12 semanas: CCNA v2.0,
 Fortinet NSE 1–7, AWS CLF-C02, AZ-900, SC-900, SC-200, SC-300, Security+, Linux Essentials
-e KCNA. São 71 aulas-base internas em português, exemplos e casos de compreensão
+e KCNA. São 73 aulas-base internas em português, exemplos e casos de compreensão
 comentados, com prática específica e caderno por semana. Leitura e respostas ficam
 na mesma cópia das unidades R01–R04. Não é necessário abrir MD/TXT para essas aulas.
 
@@ -34,6 +34,12 @@ As aulas incluem os comandos de execução. Veja [execução e limites](docs/qua
 As semanas 8 e 9 incluem bancadas interativas de AAA e wireless. São nove casos
 de diagnóstico, ajuste de configuração e reteste com saídas simuladas no navegador.
 Veja também a [avaliação do Kubernetes Visual](docs/quality/KUBERNETES_VISUAL_EVALUATION.md).
+
+### Bancadas KCNA
+
+Semanas 4 e 5 incluem falha de nó e Service sem endpoints, com previsão, inspeção,
+correção e teste dentro do Hub. Motor de falha adaptado do Kubernetes Visual.
+Veja [escopo e atribuição](docs/quality/KUBERNETES_VISUAL_EVALUATION.md).
 
 ### Expansão da Semana 1
 

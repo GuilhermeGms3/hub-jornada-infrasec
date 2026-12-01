@@ -1,8 +1,10 @@
+import { kcnaLessons } from './lessons-kcna';
 import { lesson as l } from './authoring';
 const lpi = 'https://www.lpi.org/our-certifications/exam-010-objectives/';
 const k8s = 'https://kubernetes.io/docs/concepts/';
 const nist = 'https://csrc.nist.gov/pubs/sp/800/61/r3/final';
 export const operationsLessons = [
+  ...kcnaLessons,
   l(
     'resilience',
     'Disponibilidade, recuperação e dependências',

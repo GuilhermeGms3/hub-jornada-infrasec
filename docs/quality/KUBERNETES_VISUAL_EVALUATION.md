@@ -15,6 +15,15 @@ Para o piloto, fixar o commit e servir os recursos do simulador em um caminho is
 
 Licenças verificadas: MIT para código e CC BY 4.0 para conteúdo educacional, cenas e manifestos identificados. Preservar o aviso MIT, atribuir a André Luiz, vincular a CC BY 4.0 e indicar adaptações. Manter os quizzes do upstream identificados como material complementar quando usados. [MIT](https://github.com/andrentfs/kubernetes-visual/blob/main/LICENSE) · [Licença do conteúdo](https://github.com/andrentfs/kubernetes-visual/blob/main/LICENSE-CONTENT.md)
 
-Esta entrega é uma avaliação de adoção. O Hub ainda não inclui código ou conteúdo do upstream. A execução do terminal em cluster real permanece fora das capacidades documentadas do upstream.
+Na avaliação inicial, o Hub ainda não incluía código ou conteúdo do upstream. A execução do terminal em cluster real permanece fora das capacidades documentadas do upstream.
 
 A publicação oficial respondeu HTTP 200 durante a avaliação. Os fluxos interativos do upstream e o CI independente ficaram fora da verificação executada.
+
+
+## Piloto no Hub
+
+- **KCNA, semana 4.** A bancada reaproveita o motor e o cenário de falha de nó do commit citado. A adaptação troca os globais por importações ES module e usa controles do Hub. Você registra a previsão, para o node-3, avança ou volta nos marcos e compara os Pods e os endpoints. Os segundos exibidos pertencem ao modelo.
+- **KCNA, semana 5.** Bancada autoral sobre selector, labels e readiness, inspirada na lição de Service. O teste distingue três estados: nenhum destino selecionado, endpoint do workload errado e API correta com uma réplica pronta. Aplicar outro selector invalida o teste anterior.
+- A correção das questões usa o mesmo histórico e backup das certificações. A execução das bancadas é temporária e roda no navegador. A integração usa dois módulos locais do upstream, sem iframe ou chamada externa para simular. Os créditos aparecem nas aulas e nos avisos de distribuição. Cópias das licenças originais acompanham o código em `apps/learn/src/certifications/kubernetes-visual`.
+
+Validação do piloto: 159 testes Vitest e 52 Playwright passaram. Os testes novos verificam previsão errada, retirada do endpoint, reposição, volta no tempo, selector de workload errado, readiness e persistência da correção no histórico. ESLint, Prettier nos arquivos TypeScript editados, typecheck e os dois builds passaram. O Vite mantém o aviso de tamanho do chunk principal.

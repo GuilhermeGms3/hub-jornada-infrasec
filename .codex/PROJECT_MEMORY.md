@@ -1,5 +1,9 @@
 # Project Memory
 
+## Piloto Kubernetes Visual na KCNA
+- Semanas 4 e 5: falha de nó com engine/nodefail MIT adaptados a ES modules do commit d48889e e bancada autoral de Service/EndpointSlices com atribuição CC BY. Correções persistem no histórico existente e a simulação é temporária. Avaliação e escopo em docs/quality/KUBERNETES_VISUAL_EVALUATION.md.
+
+
 ## Bancadas de acesso e avaliação Kubernetes Visual — 2026-12-01
 - Semanas CCNA 8/9: quatro casos AAA e cinco wireless no navegador, com evidências, diagnóstico, alterações de configuração e verificações invalidadas após mudanças. Estado temporário.
 - Avaliação Kubernetes Visual em docs/quality/KUBERNETES_VISUAL_EVALUATION.md. Proposta piloto KCNA; nenhuma importação.
