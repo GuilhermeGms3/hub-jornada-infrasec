@@ -31,6 +31,10 @@ internas. `labs/ccna-advanced` contém dois roteadores FRR e playbook Ansible
 executáveis em Docker, com falha/recuperação de área e verificações de rota/ping.
 As aulas incluem os comandos de execução. Veja [execução e limites](docs/quality/CCNA_ADVANCED_LABS.md).
 
+As semanas 8 e 9 incluem bancadas interativas de AAA e wireless. São nove casos
+de diagnóstico, ajuste de configuração e reteste com saídas simuladas no navegador.
+Veja também a [avaliação do Kubernetes Visual](docs/quality/KUBERNETES_VISUAL_EVALUATION.md).
+
 ### Expansão da Semana 1
 
 Além da R01, **Redes → Formação de redes** oferece **NET-R02 (configuração/DHCP)**,

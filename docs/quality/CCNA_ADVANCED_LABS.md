@@ -31,3 +31,11 @@ Wireless e AAA têm aulas, decisões e receitas aplicáveis a bancadas compatív
 
 ## Validação do Hub
 Typecheck, ESLint e Prettier dos arquivos alterados passaram. Vitest 159/159 e Playwright frontend 48/48, incluindo quatro testes novos para prefixo IPv6, decisão AAA, navegação e layout mobile. Builds normal e platform passaram; aviso conhecido de chunk principal acima de 500 kB permanece. Compose config e diff --check passaram. Não foi necessário repetir a suíte legada da raiz: não houve mudança no servidor ou no código legado neste lote.
+
+## Bancadas AAA e wireless (01/12/2026)
+
+Semanas 8 e 9 oferecem quatro cenários AAA e cinco wireless. Os casos exigem coleta em pelo menos duas fontes, diagnóstico, ajuste de configuração e novo teste. Alterar configuração invalida as verificações anteriores. A validação restringe o ajuste ao escopo do caso. O caso de manutenção do RADIUS exige testar com o servidor ainda sem resposta.
+
+Saídas derivadas do estado da simulação. A sessão é temporária e pode ser reiniciada. As atividades externas existentes continuam como prática de bancada. Não foi executada uma sessão IOS, RADIUS real, Packet Tracer ou teste de RF neste lote.
+
+Verificação deste lote: 159 testes Vitest e 50 Playwright passaram, incluindo todos os nove casos, erro de hipótese, ajuste fora do escopo, reinício e reteste obrigatório a 390 px. ESLint, Prettier nos arquivos tocados, typecheck via build e os dois builds passaram. O bundle principal ainda emite aviso de tamanho.

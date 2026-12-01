@@ -1,3 +1,4 @@
+import { AccessLab } from './AccessLab';
 import { useState } from 'react';
 
 export function AdvancedPractice({ week }: { week: number }) {
@@ -78,6 +79,7 @@ docker compose --profile tools run --rm ansible`}</pre>
       )}
       {week === 8 && (
         <>
+          <AccessLab kind="aaa" />
           <p>
             Modelo de decisão AAA: lista group radius local. Escolha o resultado remoto e preveja se
             a base local será tentada. Modelo finito, sem credenciais nem servidor RADIUS.
@@ -146,6 +148,7 @@ show running-config | section aaa`}</pre>
       )}
       {week === 9 && (
         <>
+          <AccessLab kind="wireless" />
           <h3>Lab wireless em Packet Tracer</h3>
           <ol>
             <li>

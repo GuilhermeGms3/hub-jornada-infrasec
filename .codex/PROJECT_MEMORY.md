@@ -1,5 +1,10 @@
 # Project Memory
 
+## Bancadas de acesso e avaliação Kubernetes Visual — 2026-12-01
+- Semanas CCNA 8/9: quatro casos AAA e cinco wireless no navegador, com evidências, diagnóstico, alterações de configuração e verificações invalidadas após mudanças. Estado temporário.
+- Avaliação Kubernetes Visual em docs/quality/KUBERNETES_VISUAL_EVALUATION.md. Proposta piloto KCNA; nenhuma importação.
+
+
 ## CCNA práticas avançadas — 2026-11-16
 - Cinco aulas novas (71 totais), semanas 3/6/8/9/10: IPv6, OSPFv3, wireless, AAA e Ansible. Mesmo estado/backup e identidade visual.
 - labs/ccna-advanced: FRR 10.3.1 Docker, verificador saudável/falha/recuperação e Ansible core 2.19.4 de coleta/assert. Execução real passou Full, rota /128 e ping bidirecional; Ansible falhou como esperado durante falha de área e passou após recuperação. Serviços encerrados. LF obrigatório nos arquivos Linux.
