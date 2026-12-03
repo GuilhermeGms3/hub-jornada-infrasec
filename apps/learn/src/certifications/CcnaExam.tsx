@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { LearningStore } from '../app/useLearning';
-import { ccnaExamBank } from './ccna-exam-bank';
+import { ccnaExamBank, selectCcnaExam } from './ccna-exam-bank';
 import { certificationHref } from './catalog';
 import {
+  examItems,
   finishCcnaExam,
   initialCcnaPractice,
   nextCcnaReview,
@@ -56,7 +57,9 @@ function Choices({
 const duration = 30 * 60 * 1000;
 function ExamSession({ store, onFinish }: { store: LearningStore; onFinish: () => void }) {
   const [order] = useState(() =>
-    shuffled(ccnaExamBank).map((item) => ({ item, options: shuffled(item.exam.options) })),
+    shuffled(selectCcnaExam(store.envelope.certifications?.ccnaPractice?.last?.itemIds)).map(
+      (item) => ({ item, options: shuffled(item.exam.options) }),
+    ),
   );
   const [deadline] = useState(() => Date.now() + duration);
   const [now, setNow] = useState(Date.now);
@@ -76,6 +79,7 @@ function ExamSession({ store, onFinish }: { store: LearningStore; onFinish: () =
           p.ccnaPractice ?? initialCcnaPractice(),
           answers,
           new Date().toISOString(),
+          order.map(({ item }) => item.id),
         ),
       }));
       onFinish();
@@ -121,14 +125,15 @@ function ExamSession({ store, onFinish }: { store: LearningStore; onFinish: () =
 export function CcnaExam({ store }: { store: LearningStore }) {
   const [running, setRunning] = useState(false);
   const last = store.envelope.certifications?.ccnaPractice?.last;
+  const answeredItems = examItems(last);
   const domains = [1, 2, 3, 4, 5];
   return (
     <section className="available-unit" aria-label="Simulado CCNA">
       <h2>Simulado autoral CCNA</h2>
       <p>
-        20 questões novas em 30 minutos. Os cinco domínios têm 5/5/4/4/2 questões. A ordem dos itens
-        e das alternativas varia. A tentativa é salva ao corrigir; sair durante a prova encerra a
-        sessão em andamento.
+        20 questões em 30 minutos, com 5/5/4/4/2 por domínio. EtherChannel, HSRP/VRRP, NAT/PAT e ACL
+        têm questões alternadas entre tentativas. A ordem dos itens e das alternativas varia. A
+        tentativa é salva ao corrigir; sair durante a prova encerra a sessão em andamento.
       </p>
       {running ? (
         <ExamSession store={store} onFinish={() => setRunning(false)} />
@@ -141,13 +146,13 @@ export function CcnaExam({ store }: { store: LearningStore }) {
             <section aria-label="Último resultado">
               <h3>Último resultado</h3>
               <p>
-                {ccnaExamBank.filter((item) => last.answers[item.id] === item.exam.correct).length}/
-                {ccnaExamBank.length} acertos · {new Date(last.at).toLocaleString('pt-BR')}
+                {answeredItems.filter((item) => last.answers[item.id] === item.exam.correct).length}
+                /{answeredItems.length} acertos · {new Date(last.at).toLocaleString('pt-BR')}
                 {store.locked ? ' · sessão sem gravação local' : ''}
               </p>
               <ul>
                 {domains.map((domain) => {
-                  const domainItems = ccnaExamBank.filter((item) =>
+                  const domainItems = answeredItems.filter((item) =>
                     item.objective.startsWith(domain + '.'),
                   );
                   return (
@@ -164,7 +169,7 @@ export function CcnaExam({ store }: { store: LearningStore }) {
               </ul>
               <details>
                 <summary>Ver correção das questões</summary>
-                {ccnaExamBank.map((item) => (
+                {answeredItems.map((item) => (
                   <section key={item.id}>
                     <h4>
                       {item.objective} · {item.exam.prompt}

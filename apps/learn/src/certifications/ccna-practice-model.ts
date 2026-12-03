@@ -1,35 +1,47 @@
-import { ccnaExamBank } from './ccna-exam-bank';
-import { networkLabs } from './network-labs';
+import { ccnaExamBank, ccnaQuestionPool } from './ccna-exam-bank';
+import { labsForWeek } from './network-labs';
 
 type Answer = 'a' | 'b' | 'c';
 export type ExamAnswers = Record<string, Answer>;
 export type CcnaPracticeProgress = {
   version: 1;
-  last?: { at: string; answers: ExamAnswers };
+  last?: { at: string; answers: ExamAnswers; itemIds?: string[] };
   pending: string[];
   solvedLabs: string[];
 };
 
-const items = new Map(ccnaExamBank.map((item) => [item.id, item]));
-const caseIds = Object.values(networkLabs).flatMap((lab) => lab?.cases.map((c) => c.id) ?? []);
+const items = new Map(ccnaQuestionPool.map((item) => [item.id, item]));
+const caseIds = Array.from({ length: 12 }, (_, i) => labsForWeek(i + 1)).flatMap((labs) =>
+  labs.flatMap((lab) => lab.cases.map((c) => c.id)),
+);
 export const initialCcnaPractice = (): CcnaPracticeProgress => ({
   version: 1,
   pending: [],
   solvedLabs: [],
 });
 
+export function examItems(attempt?: CcnaPracticeProgress['last']) {
+  return attempt?.itemIds ? attempt.itemIds.map((id) => items.get(id)!) : ccnaExamBank;
+}
+
 export function finishCcnaExam(
   progress: CcnaPracticeProgress,
   answers: ExamAnswers,
   at: string,
+  itemIds?: string[],
 ): CcnaPracticeProgress {
-  const missed = ccnaExamBank
-    .filter((item) => answers[item.id] !== item.exam.correct)
+  const selectedIds = new Set(itemIds ?? ccnaExamBank.map((item) => item.id));
+  const missed = ccnaQuestionPool
+    .filter((item) => selectedIds.has(item.id) && answers[item.id] !== item.exam.correct)
     .map((item) => item.id);
   // A new exam can add review work. An open review requires a separate correct variant.
   return {
     ...progress,
-    last: { at, answers: { ...answers } },
+    last: {
+      at,
+      answers: Object.fromEntries(Object.entries(answers).filter(([id]) => selectedIds.has(id))),
+      ...(itemIds ? { itemIds: [...itemIds] } : {}),
+    },
     pending: [...new Set([...progress.pending, ...missed])],
   };
 }
@@ -74,6 +86,20 @@ function idList(value: unknown, known: (id: string) => boolean, max: number) {
     value.every((id) => typeof id === 'string' && known(id))
   );
 }
+function validExamItemIds(value: unknown): value is string[] {
+  if (
+    !Array.isArray(value) ||
+    value.length !== ccnaExamBank.length ||
+    !idList(value, (id) => items.has(id), ccnaExamBank.length)
+  )
+    return false;
+  const expected = ccnaExamBank.map((item) => item.objective).sort();
+  return value
+    .map((id) => items.get(id)!.objective)
+    .sort()
+    .every((objective, index) => objective === expected[index]);
+}
+
 export function validateCcnaPractice(value: unknown) {
   const invalid = () => {
     throw new Error('Progresso da prática CCNA incompatível.');
@@ -90,14 +116,19 @@ export function validateCcnaPractice(value: unknown) {
   if (
     last !== undefined &&
     (!isObject(last) ||
-      Object.keys(last).some((key) => key !== 'at' && key !== 'answers') ||
+      Object.keys(last).some((key) => key !== 'at' && key !== 'answers' && key !== 'itemIds') ||
       typeof last.at !== 'string' ||
       last.at.length > 32 ||
       !Number.isFinite(Date.parse(last.at)) ||
+      (last.itemIds !== undefined && !validExamItemIds(last.itemIds)) ||
       !isObject(last.answers) ||
       Object.entries(last.answers).some(
         ([id, answer]) =>
-          !items.has(id) || !['a', 'b', 'c'].includes(String(answer)) || typeof answer !== 'string',
+          !(Array.isArray(last.itemIds)
+            ? last.itemIds.includes(id)
+            : ccnaExamBank.some((item) => item.id === id)) ||
+          typeof answer !== 'string' ||
+          !['a', 'b', 'c'].includes(answer),
       ))
   )
     return invalid();

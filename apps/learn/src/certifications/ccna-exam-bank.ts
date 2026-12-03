@@ -391,3 +391,172 @@ export const ccnaExamBank = pairs.map(([objective, week, exam, review], index) =
   exam: question(exam),
   review: question(review),
 }));
+
+const expansion: Pair[] = [
+  [
+    '2.1.c',
+    5,
+    [
+      'show etherchannel summary mostra Po1(SU), Gi1/0/1(P) e Gi1/0/2(s). O ping funciona. Qual conclusão é sustentada?',
+      'O canal L2 está em uso, mas só um membro agrega',
+      'Os dois membros agregam porque o ping passa',
+      'O port-channel está roteado e sem uso',
+      'S indica camada 2, U em uso, P agregado e s suspenso. Um membro operacional pode manter o tráfego.',
+    ],
+    [
+      'Po4(RU) tem dois membros P, mas a ponta remota do enlace /30 é inacessível. Onde conferir o endereço local?',
+      'Na interface lógica Port-channel4',
+      'Nas duas portas físicas, com o mesmo endereço',
+      'Na VLAN nativa do trunk de acesso',
+      'Em um EtherChannel L3 o endereço pertence ao bundle, e não às portas físicas.',
+    ],
+  ],
+  [
+    '2.1.c',
+    5,
+    [
+      'Num EtherChannel roteado, ambos os membros aparecem como P. Após atribuir IP apenas a uma porta física, o teste ao vizinho falha. Qual é o destino correto do endereço?',
+      'Interface lógica Port-channel',
+      'Segundo membro físico com esse mesmo endereço',
+      'Interface VLAN nativa',
+      'O endereço L3 deve ficar no Port-channel; os membros servem ao enlace agregado.',
+    ],
+    [
+      'Você converte um bundle de trunk em enlace roteado. Qual estado é coerente?',
+      'Port-channel roteado com IP e membros L3 compatíveis, sem IP individual',
+      'Port-channel L2 com membros L3 em sub-redes diferentes',
+      'Dois trunks com endereços IP e Po sem configuração',
+      'O port-channel e suas portas precisam operar de forma coerente em L3.',
+    ],
+  ],
+  [
+    '3.4',
+    6,
+    [
+      'HSRP mostra R2 Active com prioridade 100, R1 Standby com 120. R1 acaba de voltar e está sem preempt. O gateway funciona. O que ocorreu?',
+      'R2 continua Active; a prioridade maior de R1 não força a troca sem preempção',
+      'R1 já assumiu porque 120 sempre vence imediatamente',
+      'Os hosts precisam trocar o IP virtual pelo IP físico de R2',
+      'No retorno, o preempt permite que o roteador de maior prioridade tome o papel Active. O IP virtual continua sendo o gateway.',
+    ],
+    [
+      'R1 tem prioridade HSRP 130, R2 é Active com 110 e R1 deve reassumir ao se recuperar. Qual intervenção trata essa política?',
+      'Habilitar preempt no R1 com o atraso adequado à convergência',
+      'Aumentar só a prioridade de R1 para 140 sem preempt',
+      'Reconfigurar clientes para usar o IP físico de R1',
+      'O requisito é reassumir de modo planejado. A preempção atua sobre o papel; o gateway virtual permanece.',
+    ],
+  ],
+  [
+    '3.4',
+    6,
+    [
+      'Dois roteadores VRRP no mesmo segmento mostram Master para o mesmo VIP. R1 está no VRID 10, R2 no VRID 20. Qual hipótese explica as duas eleições?',
+      'Cada VRID forma seu próprio grupo',
+      'A prioridade padrão torna todos os membros Master',
+      'O VIP muda automaticamente o VRID de R2',
+      'O VRID identifica o grupo. Anunciar o mesmo VIP em grupos distintos não forma uma eleição única.',
+    ],
+    [
+      'O Backup VRRP assume após perda do Master. Qual teste confirma o resultado para o cliente?',
+      'Usar o mesmo gateway virtual e testar tráfego fora da sub-rede',
+      'Trocar para IP físico do novo Master e testar só o gateway',
+      'Consultar o IP de gestão do Master antigo',
+      'A finalidade do protocolo é manter o gateway virtual e restaurar o encaminhamento.',
+    ],
+  ],
+  [
+    '4.3',
+    7,
+    [
+      'R1 alcança a WAN, mas não há traduções para tráfego da LAN elegível. Gi0/0 e Gi0/1 aparecem como ip nat inside. O que corrigir?',
+      'Classificar Gi0/1 voltada à WAN como outside',
+      'Marcar a LAN também como outside',
+      'Substituir overload por rota default nos clientes',
+      'No modelo NAT inside source, os papéis das interfaces identificam a travessia entre os domínios.',
+    ],
+    [
+      'LAN sai por Gi0/1; os papéis NAT e a rota estão corretos. A regra seleciona 192.168.8.0/24 e os PCs estão em 192.168.9.0/24. Qual ajuste é específico?',
+      'Selecionar 192.168.9.0/24 na regra de tradução',
+      'Adicionar deny ip any any para forçar NAT',
+      'Alterar a interface WAN para inside',
+      'A seleção de origens precisa incluir os clientes que devem receber tradução.',
+    ],
+  ],
+  [
+    '4.3',
+    7,
+    [
+      'O pool NAT tem um endereço global e a regra não usa overload. .10 já possui tradução e .11 não consegue iniciar sessão. Qual ajuste permite compartilhar o IP?',
+      'Habilitar overload',
+      'Trocar o endereço do servidor DNS',
+      'Aplicar a mesma tradução estática de endereço aos dois clientes',
+      'PAT usa informações de transporte para distinguir fluxos que compartilham o endereço global.',
+    ],
+    [
+      'Dois clientes usam a mesma porta TCP local para o mesmo destino. A tabela mostra o mesmo IP global, com portas globais diferentes. Que comportamento isso confirma?',
+      'PAT diferencia os fluxos por porta na tradução',
+      'NAT estático um a um com dois IPs globais',
+      'Os dois HTTPs responderam com status 200',
+      'A tabela mostra distinção na tradução. O status HTTP só pode ser confirmado com teste de aplicação.',
+    ],
+  ],
+  [
+    '4.6',
+    8,
+    [
+      'Uma ACL deve permitir a origem 192.168.50.64/27. Qual par endereço/wildcard seleciona exatamente o bloco?',
+      '192.168.50.64 0.0.0.31',
+      '192.168.50.64 0.0.0.63',
+      '192.168.50.64 255.255.255.224',
+      'A wildcard é a inversa da máscara. Cinco bits de host produzem 31 no último octeto.',
+    ],
+    [
+      'A regra usa 10.0.0.96 0.0.0.31. Entre .95, .97 e .128, qual origem é selecionada?',
+      '.97',
+      '.95',
+      '.128',
+      'O bloco começa em 96 e termina em 127.',
+    ],
+  ],
+  [
+    '4.6',
+    8,
+    [
+      'Uma ACL estendida contém origem da LAN e destino do servidor. Foi aplicada out na interface voltada aos clientes. Qual ajuste avalia a solicitação quando chega ao roteador?',
+      'Aplicar in na interface da LAN',
+      'Manter out porque o usuário diz que a sessão é de saída',
+      'Inverter origem e destino sem mudar a direção',
+      'In/out é relativo à interface do roteador. A solicitação entra pela interface da LAN.',
+    ],
+    [
+      'Uma ACL na entrada da LAN deve liberar HTTPS de uma origem autorizada, mas só há contadores no deny geral anterior. Qual alteração e teste fazem sentido?',
+      'Mover o permit antes do deny e testar tráfego autorizado e não autorizado',
+      'Remover o deny e liberar todos os serviços',
+      'Trocar o sentido para out na mesma interface sem alterar a lista',
+      'Primeira correspondência decide a ação. Testes positivos e negativos verificam o efeito da ordem.',
+    ],
+  ],
+];
+
+export const ccnaExpansionBank = expansion.map(([objective, week, exam, review], index) => ({
+  id: `v2-servicos-${index + 1}`,
+  objective,
+  week,
+  exam: question(exam),
+  review: question(review),
+}));
+
+export const ccnaQuestionPool = [...ccnaExamBank, ...ccnaExpansionBank];
+
+export function selectCcnaExam(previous: readonly string[] = [], random = Math.random) {
+  return ccnaExamBank.map((item) => {
+    const replacements = ccnaExpansionBank.filter(
+      (candidate) => candidate.objective === item.objective,
+    );
+    if (!replacements.length) return item;
+    const fresh = replacements.filter((candidate) => !previous.includes(candidate.id));
+    const choices = fresh.length ? fresh : replacements;
+    return choices[Math.floor(random() * choices.length)];
+  });
+}

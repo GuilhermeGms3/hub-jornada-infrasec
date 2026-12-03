@@ -1,5 +1,9 @@
 # Project Memory
 
+## EtherChannel, FHRP, NAT e ACL na CCNA
+- Semanas 5–8: onze cenários simulados adicionais. Semana 6 oferece OSPF e HSRP/VRRP. Mesma correção por evidências antes/depois e registro de conclusão.
+- Banco de 28 questões e suas 28 variantes. Cada simulado mantém 20 itens (5/5/4/4/2) e alterna um item novo para cada um dos quatro objetivos. O resultado salva os IDs apresentados. Backups de 20 itens sem itemIds continuam válidos e mantêm suas notas e pendências.
+
 ## Prática e revisão CCNA por objetivo
 - Semanas 2/3/4/6: dez cenários de DHCP, rotas IPv4/IPv6, VLAN/trunk/SVI e OSPFv2/v3. Modelo local de diagnóstico, configuração e reteste. A resolução fica no progresso e no backup.
 - Semana 12: simulado autoral de 20 itens com pesos 5/5/4/4/2 e revisão com 20 itens de transferência. Erros e brancos alimentam a fila. Acerto na variante retira a pendência. Último resultado, fila e cenários resolvidos ficam no campo opcional ccnaPractice.

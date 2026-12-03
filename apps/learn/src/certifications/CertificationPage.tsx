@@ -1,5 +1,5 @@
 import { CcnaExam, CcnaReview } from './CcnaExam';
-import { networkLabs } from './network-labs';
+import { labsForWeek } from './network-labs';
 import { TroubleshootingLab } from './TroubleshootingLab';
 import { initialCcnaPractice, resolveCcnaLab } from './ccna-practice-model';
 import { labIds, labLocations } from './lab-records';
@@ -274,7 +274,7 @@ function Week({
           (id) => ccnaEvidence[id].week === week.number,
         )
       : undefined;
-  const networkLab = cert.id === 'ccna' ? networkLabs[week.number] : undefined;
+  const labs = cert.id === 'ccna' ? labsForWeek(week.number) : [];
   const key = noteKey(cert.id, week.number);
   const note = p.notes[key] || '';
   const [error, setError] = useState('');
@@ -291,12 +291,15 @@ function Week({
           integral demonstrada.
         </p>
       )}
-      {networkLab && (
-        <section className="available-unit">
+      {labs.map((networkLab) => (
+        <section
+          className="available-unit"
+          key={networkLab.title}
+          aria-label={`Progresso · ${networkLab.title}`}
+        >
           <h2>Laboratório dentro do Hub</h2>
           <p>{networkLab.topology}</p>
           <TroubleshootingLab
-            key={week.number}
             title={networkLab.title}
             cases={networkLab.cases}
             controls={networkLab.controls}
@@ -318,7 +321,7 @@ function Week({
             {store.locked ? ' · sessão sem gravação local' : ''}.
           </p>
         </section>
-      )}
+      ))}
       {cert.id === 'ccna' && week.number === 12 && (
         <>
           <CcnaExam store={store} />

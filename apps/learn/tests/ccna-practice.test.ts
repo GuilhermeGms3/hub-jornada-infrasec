@@ -1,14 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { ccnaExamBank } from '../src/certifications/ccna-exam-bank';
+import {
+  ccnaExamBank,
+  ccnaExpansionBank,
+  ccnaQuestionPool,
+  selectCcnaExam,
+} from '../src/certifications/ccna-exam-bank';
 import {
   finishCcnaExam,
+  examItems,
   initialCcnaPractice,
   nextCcnaReview,
   reviewCcnaAnswer,
   resolveCcnaLab,
 } from '../src/certifications/ccna-practice-model';
 import { initialCertifications, validateCertifications } from '../src/certifications/model';
-import { networkLabs } from '../src/certifications/network-labs';
+import { labsForWeek } from '../src/certifications/network-labs';
 
 describe('CCNA practice', () => {
   it('mapeia a proporção por domínio e dá uma variante diferente a cada questão', () => {
@@ -18,8 +24,8 @@ describe('CCNA practice', () => {
       ),
     ).toEqual([5, 5, 4, 4, 2]);
     expect(
-      new Set(ccnaExamBank.flatMap((item) => [item.exam.prompt, item.review.prompt])).size,
-    ).toBe(40);
+      new Set(ccnaQuestionPool.flatMap((item) => [item.exam.prompt, item.review.prompt])).size,
+    ).toBe(56);
   });
   it('acerto na variante resolve só a pendência daquela questão', () => {
     const [first, second, ...rest] = ccnaExamBank;
@@ -43,24 +49,69 @@ describe('CCNA practice', () => {
     ).toThrow();
   });
   it('as intervenções corretas mudam a evidência e cada probe existe', () => {
-    for (const lab of Object.values(networkLabs))
-      for (const scenario of lab!.cases) {
+    for (const lab of [2, 3, 4, 5, 6, 7, 8].flatMap(labsForWeek))
+      for (const scenario of lab.cases) {
         const healthy = {
           ...scenario.initial,
-          [scenario.diagnosis]: lab!.controls.find((control) => control.id === scenario.diagnosis)!
+          [scenario.diagnosis]: lab.controls.find((control) => control.id === scenario.diagnosis)!
             .values[0],
         };
         expect(
           [...scenario.evidence, ...scenario.verify].every((id) =>
-            lab!.probes.some((probe) => probe.id === id),
+            lab.probes.some((probe) => probe.id === id),
           ),
         ).toBe(true);
         expect(
           scenario.verify.some((id) => {
-            const probe = lab!.probes.find((entry) => entry.id === id)!;
+            const probe = lab.probes.find((entry) => entry.id === id)!;
             return probe.run(healthy) !== probe.run(scenario.initial);
           }),
         ).toBe(true);
       }
   });
+});
+
+it('alterna as questões novas, corrige apenas as 20 sorteadas e preserva a tentativa anterior', () => {
+  const initial = initialCcnaPractice();
+  const first = selectCcnaExam([], () => 0);
+  const second = selectCcnaExam(
+    first.map((item) => item.id),
+    () => 0,
+  );
+  const expanded = new Set(ccnaExpansionBank.map((item) => item.id));
+  const oldIds = new Set(ccnaExamBank.map((item) => item.id));
+  expect(first.filter((item) => expanded.has(item.id))).toHaveLength(4);
+  expect(
+    second.filter((item) => expanded.has(item.id) && !first.some((prev) => prev.id === item.id)),
+  ).toHaveLength(4);
+  const at = '2026-12-03T00:00:00.000Z';
+  const latest = finishCcnaExam(
+    initial,
+    {},
+    at,
+    first.map((item) => item.id),
+  );
+  expect(latest.pending).toHaveLength(20);
+  expect(examItems(latest.last).map((item) => item.id)).toEqual(first.map((item) => item.id));
+  expect(latest.pending.every((id) => first.some((item) => item.id === id))).toBe(true);
+  const previous = finishCcnaExam(initial, { 'v2-8': 'a' }, at);
+  expect(examItems(previous.last).every((item) => oldIds.has(item.id))).toBe(true);
+  const next = finishCcnaExam(
+    previous,
+    {},
+    at,
+    second.map((item) => item.id),
+  );
+  expect(next.pending).toEqual(expect.arrayContaining(previous.pending));
+  expect(() =>
+    validateCertifications({ ...initialCertifications(), ccnaPractice: next }),
+  ).not.toThrow();
+  expect(() =>
+    validateCertifications({
+      ...initialCertifications(),
+      ccnaPractice: { ...next, last: { ...next.last, itemIds: ['v2-1'] } },
+    }),
+  ).toThrow();
+  const added = first.find((item) => expanded.has(item.id))!;
+  expect(reviewCcnaAnswer(latest, added.id, added.review.correct).pending).not.toContain(added.id);
 });

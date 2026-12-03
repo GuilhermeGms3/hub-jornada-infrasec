@@ -21,8 +21,11 @@ No roteiro CCNA, semanas 1–6 aprofundam vida do pacote, /28/VLSM, rotas estát
 Rapid PVST+ e OSPF. Há aulas do Jeremy sob demanda e orientação por semana,
 receitas de bancada e treinador de subnetting. As semanas 2, 3, 4 e 6 incluem
 laboratórios interativos de DHCP, rotas IPv4/IPv6, VLAN/trunk/SVI e OSPF.
-Na semana 12, faça o simulado autoral de 20 questões e revise os erros com outras
-20 questões reservadas para a fila de revisão. A conclusão dos cenários, o último
+As semanas 5 a 8 também incluem EtherChannel L2/L3, HSRP/VRRP, NAT/PAT e ACL
+IPv4 dentro do Hub. Cada ajuste pede um reteste da topologia simulada.
+Na semana 12, cada simulado tem 20 questões. O banco tem 28 questões de prova
+e 28 variantes para revisão. EtherChannel, HSRP/VRRP, NAT/PAT e ACL alternam
+entre dois itens por tema. A conclusão dos cenários, o último
 resultado e a fila fazem parte do progresso local e do backup.
 Na semana 10, estude e simule a sala de servidores; o sistema real MIT de Brendo Nery
 está em `projetos/monitoramento-sala-servidores`, com execução Docker independente.
