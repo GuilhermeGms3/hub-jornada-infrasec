@@ -1,3 +1,7 @@
+import { CcnaExam, CcnaReview } from './CcnaExam';
+import { networkLabs } from './network-labs';
+import { TroubleshootingLab } from './TroubleshootingLab';
+import { initialCcnaPractice, resolveCcnaLab } from './ccna-practice-model';
 import { labIds, labLocations } from './lab-records';
 import { ccnaEvidence, ccnaChecks, correctCcnaEvidence } from './ccna-evidence';
 import { LabEvidenceImport } from './LabEvidenceImport';
@@ -193,6 +197,16 @@ function Overview({ cert, store }: { cert: Certification; store: LearningStore }
           </ul>
         </section>
       )}
+      {cert.id === 'ccna' && (
+        <p className="actions">
+          <a className="button" href={certificationHref('ccna', 12)}>
+            Simulado e revisão
+            {store.envelope.certifications?.ccnaPractice?.pending.length
+              ? ` · ${store.envelope.certifications.ccnaPractice.pending.length} pendências`
+              : ''}
+          </a>
+        </p>
+      )}
       <h2>Seu roteiro de 12 semanas</h2>
       <p>
         Avance por objetivo, não por obrigação de terminar em sete dias. Cada semana reúne
@@ -260,6 +274,7 @@ function Week({
           (id) => ccnaEvidence[id].week === week.number,
         )
       : undefined;
+  const networkLab = cert.id === 'ccna' ? networkLabs[week.number] : undefined;
   const key = noteKey(cert.id, week.number);
   const note = p.notes[key] || '';
   const [error, setError] = useState('');
@@ -276,10 +291,44 @@ function Week({
           integral demonstrada.
         </p>
       )}
+      {networkLab && (
+        <section className="available-unit">
+          <h2>Laboratório dentro do Hub</h2>
+          <p>{networkLab.topology}</p>
+          <TroubleshootingLab
+            key={week.number}
+            title={networkLab.title}
+            cases={networkLab.cases}
+            controls={networkLab.controls}
+            probes={networkLab.probes}
+            onResolved={(id) =>
+              store.updateCertifications((current) => ({
+                ...current,
+                ccnaPractice: resolveCcnaLab(current.ccnaPractice ?? initialCcnaPractice(), id),
+              }))
+            }
+          />
+          <p>
+            {
+              networkLab.cases.filter((scenario) =>
+                p.ccnaPractice?.solvedLabs.includes(scenario.id),
+              ).length
+            }
+            /{networkLab.cases.length} cenários já resolvidos
+            {store.locked ? ' · sessão sem gravação local' : ''}.
+          </p>
+        </section>
+      )}
+      {cert.id === 'ccna' && week.number === 12 && (
+        <>
+          <CcnaExam store={store} />
+          <CcnaReview store={store} />
+        </>
+      )}
       {cert.id === 'ccna' && <CcnaSupport week={week.number} />}
       {ccnaLab && (
         <section className="available-unit">
-          <h2>Evidências · {ccnaEvidence[ccnaLab].title}</h2>
+          <h2>Evidências da bancada externa · {ccnaEvidence[ccnaLab].title}</h2>
           <p>
             {ccnaEvidence[ccnaLab].commands} Copie somente a saída em um arquivo TXT UTF-8 ou use o
             log de sessão. Use uma coleta nova, com os endereços da receita.

@@ -1,5 +1,9 @@
 # Project Memory
 
+## Prática e revisão CCNA por objetivo
+- Semanas 2/3/4/6: dez cenários de DHCP, rotas IPv4/IPv6, VLAN/trunk/SVI e OSPFv2/v3. Modelo local de diagnóstico, configuração e reteste. A resolução fica no progresso e no backup.
+- Semana 12: simulado autoral de 20 itens com pesos 5/5/4/4/2 e revisão com 20 itens de transferência. Erros e brancos alimentam a fila. Acerto na variante retira a pendência. Último resultado, fila e cenários resolvidos ficam no campo opcional ccnaPractice.
+
 ## Importação de evidências KCNA e CCNA
 - KCNA gera JSON antes/depois em %TEMP%. CCNA semanas 2/3/5/6 aceita TXT de CLI para /28, rotas estáticas, Rapid PVST+ e OSPFv2. Apenas a última correção por lab fica no envelope/backup, com campo opcional e validação por ID, versão e critérios. Arquivos não persistidos.
 - As duas duplas de JSON reais do kind passaram na importação, recarga e restauração em outro contexto de navegador. A CLI CCNA foi testada com saídas de referência, sem equipamento ou Packet Tracer neste lote.

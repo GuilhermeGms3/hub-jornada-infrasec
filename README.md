@@ -19,7 +19,11 @@ NSE 7 Secure Networking. Veja [entrega, reuso, validação e limites](docs/quali
 
 No roteiro CCNA, semanas 1–6 aprofundam vida do pacote, /28/VLSM, rotas estáticas,
 Rapid PVST+ e OSPF. Há aulas do Jeremy sob demanda e orientação por semana,
-receitas de bancada, treinador de subnetting e ensaio curto de 20 casos (semana 12).
+receitas de bancada e treinador de subnetting. As semanas 2, 3, 4 e 6 incluem
+laboratórios interativos de DHCP, rotas IPv4/IPv6, VLAN/trunk/SVI e OSPF.
+Na semana 12, faça o simulado autoral de 20 questões e revise os erros com outras
+20 questões reservadas para a fila de revisão. A conclusão dos cenários, o último
+resultado e a fila fazem parte do progresso local e do backup.
 Na semana 10, estude e simule a sala de servidores; o sistema real MIT de Brendo Nery
 está em `projetos/monitoramento-sala-servidores`, com execução Docker independente.
 Veja [escopo, fontes e limites](docs/quality/CCNA_INTENSIVE_MONITORING.md).

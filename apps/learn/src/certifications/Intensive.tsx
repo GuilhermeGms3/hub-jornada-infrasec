@@ -1,10 +1,7 @@
 import { AdvancedPractice } from './AdvancedPractice';
-import { operationsLessons } from './lessons-operations';
 import { labRecipes } from './lab-recipes';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { subnetCase, roomStatus } from './intensive-model';
-import { networkLessons } from './lessons-network';
-import { certificationHref } from './catalog';
 
 const jeremy = [
   'Dias 1–12: dispositivos, Ethernet, OSI/TCP-IP, IPv4, interfaces e vida do pacote.',
@@ -79,7 +76,6 @@ export function CcnaSupport({ week }: { week: number }) {
       <AdvancedPractice key={week} week={week} />
       {week === 2 && <SubnetTrainer />}
       {week === 10 && <RoomLab />}
-      {week === 12 && <ExamDrill />}
     </section>
   );
 }
@@ -259,151 +255,6 @@ docker compose down`}</pre>
           </a>
         </p>
       </details>
-    </section>
-  );
-}
-const drillIds = [
-  'packet-life',
-  'subnet-28',
-  'physical',
-  'ipv6',
-  'dhcp',
-  'stp-deep',
-  'vlan',
-  'switching',
-  'discovery',
-  'connectivity',
-  'static-deep',
-  'routing',
-  'ospf-deep',
-  'resilience',
-  'acl',
-  'nat',
-  'dns',
-  'l2-security',
-  'ai-operations',
-  'telemetry',
-];
-const bank = drillIds.map((id) =>
-  [...networkLessons, ...operationsLessons].find((l) => l.id === id)!,
-);
-export function ExamDrill() {
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [started, setStarted] = useState<number | null>(null);
-  const [now, setNow] = useState(0);
-  const [done, setDone] = useState(false);
-  useEffect(() => {
-    if (started === null || done) return;
-    const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, [started, done]);
-  const remaining =
-    started === null ? 1800 : Math.max(0, 1800 - Math.floor((now - started) / 1000));
-  const finished = done || remaining === 0;
-  return (
-    <section className="cert-check">
-      <h2>Ensaio autoral CCNA · 20 casos / 30 minutos</h2>
-      <p>
-        Cinco domínios, proporção 5/5/4/4/2. São questões de compreensão com cenários, tabelas e
-        saídas, não itens oficiais nem réplica validada do exame. O ensaio é curto, tem consulta
-        livre e não executa CLI. Para prática operacional, faça as topologias das semanas 2–8.
-      </p>
-      {started === null ? (
-        <button
-          onClick={() => {
-            const t = Date.now();
-            setStarted(t);
-            setNow(t);
-          }}
-        >
-          Iniciar ensaio
-        </button>
-      ) : (
-        <>
-          <p role="timer">
-            Tempo restante: {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}
-          </p>
-          {bank.map((l, i) => (
-            <fieldset key={l.id} disabled={finished}>
-              <legend>
-                {i + 1}. {l.title}
-              </legend>
-              <pre>{l.example.data}</pre>
-              <p>{l.question.prompt}</p>
-              {l.question.options.map((o) => (
-                <label key={o.id}>
-                  <input
-                    type="radio"
-                    name={`drill-${l.id}`}
-                    value={o.id}
-                    checked={answers[l.id] === o.id}
-                    onChange={() => setAnswers({ ...answers, [l.id]: o.id })}
-                  />
-                  {o.text}
-                </label>
-              ))}
-              {finished && (
-                <div>
-                  <p>
-                    {answers[l.id] === l.question.correct
-                      ? 'Correto.'
-                      : answers[l.id]
-                        ? 'Incorreto.'
-                        : 'Não respondido.'}
-                  </p>
-                  {l.question.options.map((o) => (
-                    <p key={o.id}>
-                      <strong>
-                        {o.id === l.question.correct ? 'Resposta correta: ' : ''}
-                        {o.text}
-                      </strong>{' '}
-                      — {o.explanation}
-                    </p>
-                  ))}
-                  <a
-                    href={certificationHref(
-                      'ccna',
-                      [1, 2, 1, 3, 2, 5, 4, 5, 4, 1, 3, 3, 6, 6, 8, 7, 7, 8, 11, 10][i],
-                      l.id,
-                    )}
-                  >
-                    Reestudar a aula
-                  </a>
-                </div>
-              )}
-            </fieldset>
-          ))}
-          {!finished ? (
-            <button onClick={() => setDone(true)}>
-              Encerrar e corrigir (inclui questões em branco)
-            </button>
-          ) : (
-            <div role="status">
-              <p>
-                {bank.filter((l) => answers[l.id] === l.question.correct).length}/20 acertos.
-                Questões em branco contam como erro. Resultado local não prevê aprovação Cisco.
-              </p>
-              {[
-                [0, 5],
-                [5, 10],
-                [10, 14],
-                [14, 18],
-                [18, 20],
-              ].map(([a, b], i) => (
-                <p key={a}>
-                  Domínio {i + 1}:{' '}
-                  {bank.slice(a, b).filter((l) => answers[l.id] === l.question.correct).length}/
-                  {b - a} · retome as aulas dos erros e refaça o lab com dados diferentes.
-                </p>
-              ))}
-              <p>
-                Respostas e tempo desta sessão não são persistidos; sair da página descarta o
-                ensaio.
-              </p>
-            </div>
-          )}
-        </>
-      )}
     </section>
   );
 }

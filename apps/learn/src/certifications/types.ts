@@ -1,3 +1,4 @@
+import type { CcnaPracticeProgress } from './ccna-practice-model';
 import type { LabId, LabResult } from './lab-records';
 import type { Option } from '../domain/types';
 
@@ -40,6 +41,7 @@ export interface CertificationProgress {
   route: string;
   read: string[];
   notes: Record<string, string>;
+  ccnaPractice?: CcnaPracticeProgress;
   labs?: Partial<Record<LabId, LabResult>>;
   attempts: {
     id: string;

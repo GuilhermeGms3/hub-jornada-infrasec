@@ -1,3 +1,4 @@
+import { validateCcnaPractice } from './ccna-practice-model';
 import { labCheckCount, labIds, type LabId, type LabResult } from './lab-records';
 import type { CertificationProgress } from './types';
 import { certificationById, certificationRoute, lessonIndex } from './catalog';
@@ -121,7 +122,7 @@ export function validateCertifications(value: unknown): asserts value is Certifi
     if (typeof v !== 'string' || v.length > max)
       throw new Error('Texto inválido nas certificações.');
   }
-  object(value, ['version', 'route', 'read', 'notes', 'attempts', 'labs']);
+  object(value, ['version', 'route', 'read', 'notes', 'attempts', 'labs', 'ccnaPractice']);
   if (value.version !== 1 || typeof value.route !== 'string' || !certificationRoute(value.route))
     throw new Error('Roteiro ou versão de certificações desconhecido.');
   if (
@@ -131,6 +132,7 @@ export function validateCertifications(value: unknown): asserts value is Certifi
     value.read.some((id) => typeof id !== 'string' || !lessonIndex.has(id))
   )
     throw new Error('Leituras de certificações inválidas.');
+  if (value.ccnaPractice !== undefined) validateCcnaPractice(value.ccnaPractice);
   if (value.labs !== undefined) {
     object(value.labs, [...labIds]);
     for (const id of labIds) {

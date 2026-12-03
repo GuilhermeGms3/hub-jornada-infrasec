@@ -29,15 +29,28 @@ test('monitoramento distingue reconhecer, recuperar e sem dados', async ({ page 
     fullPage: true,
   });
 });
-test('ensaio abre 20 itens, corrige brancos e oferece recuperação válida', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
+test('simulado persiste correção e revisão oferece uma variante após erro', async ({ page }) => {
   await page.goto('/#/certificacao/ccna/semana/12');
-  await page.getByRole('button', { name: 'Iniciar ensaio' }).click();
-  await expect(page.locator('fieldset')).toHaveCount(20);
-  await page.getByRole('button', { name: /Encerrar e corrigir/ }).click();
-  await expect(page.getByText(/0\/20 acertos/)).toBeVisible();
-  await page.getByRole('link', { name: 'Reestudar a aula' }).first().click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Vida de um pacote');
-  expect(errors).toEqual([]);
+  const exam = page.getByRole('region', { name: 'Simulado CCNA' });
+  await exam.getByRole('button', { name: 'Iniciar simulado' }).click();
+  await expect(exam.getByText('Questão 1 de 20')).toBeVisible();
+  await exam.getByRole('button', { name: 'Próxima' }).click();
+  await expect(exam.getByText('Questão 2 de 20')).toBeVisible();
+  page.once('dialog', (dialog) => dialog.accept());
+  await exam.getByRole('button', { name: 'Encerrar e corrigir' }).click();
+  await expect(exam.getByText(/0\/20 acertos/)).toBeVisible();
+  await page.reload();
+  await expect(exam.getByText(/0\/20 acertos/)).toBeVisible();
+  const review = page.getByRole('region', { name: 'Revisão pelos erros' });
+  await expect(review.getByText(/20 pendência/)).toBeVisible();
+  await review
+    .getByRole('radio', { name: 'Comparar os contadores por interface e testar um cabo conhecido' })
+    .check();
+  await review.getByRole('button', { name: 'Corrigir revisão' }).click();
+  await expect(review.getByRole('status')).toContainText('Correto');
+  await review.getByRole('button', { name: 'Continuar revisão' }).click();
+  await expect(review.getByText(/19 pendência/)).toBeVisible();
+  await page.goto('/#/certificacao/ccna');
+  await page.getByRole('link', { name: /Simulado e revisão.*19 pendências/ }).click();
+  await expect(review.getByText(/19 pendência/)).toBeVisible();
 });
