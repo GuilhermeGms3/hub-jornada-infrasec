@@ -3,6 +3,7 @@ import type { LearningStore } from '../app/useLearning';
 import { buildAttemptKey } from './build-labs';
 import { gradeBuild, type BuildLabDefinition, type BuildMode } from './build-lab-model';
 import { recordBuildLab } from './model';
+import { RealBuildPractice } from './RealBuildPractice';
 
 export function BuildLab({ lab, store }: { lab: BuildLabDefinition; store: LearningStore }) {
   const [mode, setMode] = useState<BuildMode>('guided');
@@ -47,6 +48,7 @@ export function BuildLab({ lab, store }: { lab: BuildLabDefinition; store: Learn
           )
         }
       />
+      <RealBuildPractice lab={lab} mode={mode} store={store} />
     </section>
   );
 }

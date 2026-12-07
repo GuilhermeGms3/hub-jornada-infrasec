@@ -10,6 +10,7 @@ import { BuildLab } from './BuildLab';
 import { buildLabsForWeek } from './build-labs';
 import { initialCcnaPractice, resolveCcnaLab } from './ccna-practice-model';
 import { labIds, labLocations } from './lab-records';
+import { realLabs, type RealLabId } from './real-lab-catalog';
 import { ccnaEvidence, ccnaChecks, correctCcnaEvidence } from './ccna-evidence';
 import { LabEvidenceImport } from './LabEvidenceImport';
 import { KcnaLocalLab } from './KcnaLocalLab';
@@ -160,9 +161,11 @@ function Catalog({ store, practice }: { store: LearningStore; practice: boolean 
 }
 
 function Overview({ cert, store }: { cert: Certification; store: LearningStore }) {
-  const savedLabs = labIds.filter(
-    (id) => labLocations[id][0] === cert.id && store.envelope.certifications?.labs?.[id],
-  );
+  const savedLabs = labIds.filter((id) => {
+    const real = realLabs.get(id as RealLabId);
+    const owner = real ? real.id.split('-')[0] : labLocations[id as keyof typeof labLocations][0];
+    return owner === cert.id && store.envelope.certifications?.labs?.[id];
+  });
   const uniqueLessons = [...new Set(cert.weeks.flatMap((w) => w.lessons))];
   const read = uniqueLessons.filter((id) =>
     store.envelope.certifications?.read.includes(id),
@@ -192,14 +195,27 @@ function Overview({ cert, store }: { cert: Certification; store: LearningStore }
           <h2>Retomar correções dos labs</h2>
           <ul>
             {savedLabs.map((id) => {
-              const [certId, week, lesson] = labLocations[id];
               const saved = store.envelope.certifications!.labs![id]!;
+              const real = realLabs.get(id as RealLabId);
+              if (real)
+                return (
+                  <li key={id}>
+                    <a href={certificationHref(cert.id, real.week)}>
+                      {real.title} · bancada externa
+                    </a>
+                    {' · '}
+                    {saved.passed.filter(Boolean).length}/{saved.passed.length} critérios
+                    confirmados
+                  </li>
+                );
+              const legacyId = id as keyof typeof labLocations;
+              const [certId, week, lesson] = labLocations[legacyId];
               const title =
-                id === 'kcna-node'
+                legacyId === 'kcna-node'
                   ? 'Falha de nó'
-                  : id === 'kcna-service'
+                  : legacyId === 'kcna-service'
                     ? 'Service sem endpoints'
-                    : ccnaEvidence[id].title;
+                    : ccnaEvidence[legacyId].title;
               return (
                 <li key={id}>
                   <a href={certificationHref(certId, week, lesson)}>{title}</a> ·{' '}

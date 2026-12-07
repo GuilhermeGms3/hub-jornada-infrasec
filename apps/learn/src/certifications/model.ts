@@ -86,6 +86,7 @@ export function saveLabResult(
   passed: boolean[],
   at = new Date().toISOString(),
 ): CertificationProgress {
+  if (!labIds.includes(id)) throw new Error('Laboratório desconhecido.');
   const result: LabResult = { version: 1, at, passed };
   validateLabResult(id, result);
   return { ...progress, labs: { ...progress.labs, [id]: result } };

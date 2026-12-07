@@ -26,6 +26,15 @@ pendentes e os testes do cenário. A conclusão de cada modo fica no progresso
 e no backup. O Hub simula cenários delimitados no navegador, sem importar TXT,
 executar Cisco IOS ou provisionar recursos do Azure.
 
+Os mesmos onze exercícios têm o painel **Montar no Packet Tracer/Azure e
+importar evidências**. No Packet Tracer, monte a topologia e selecione os
+arquivos .cfg exportados pelo botão Running Config de cada dispositivo.
+No Azure, monte no Portal e gere o JSON com
+**labs/az104/Collect-Az104Evidence.ps1**. O script consulta a assinatura de
+estudo ativa, sem criar recursos. O Hub guarda somente a última correção,
+sem guardar os arquivos. Tráfego, entregas de alerta e recuperação são
+testes que você observa na bancada.
+
 No roteiro CCNA, semanas 1–6 aprofundam vida do pacote, /28/VLSM, rotas estáticas,
 Rapid PVST+ e OSPF. Há aulas do Jeremy sob demanda e orientação por semana,
 receitas de bancada e treinador de subnetting. As semanas 2, 3, 4 e 6 incluem

@@ -1,4 +1,6 @@
-export const labIds = [
+import { realLabCriteria, realLabs, type RealLabId } from './real-lab-catalog';
+
+const legacyLabIds = [
   'kcna-node',
   'kcna-service',
   'ccna-subnet',
@@ -6,7 +8,9 @@ export const labIds = [
   'ccna-stp',
   'ccna-ospf',
 ] as const;
-export type LabId = (typeof labIds)[number];
+export type LegacyLabId = (typeof legacyLabIds)[number];
+export type LabId = LegacyLabId | RealLabId;
+export const labIds: LabId[] = [...legacyLabIds, ...realLabs.keys()];
 export type LabCheck = { pass: boolean; text: string };
 export type LabResult = { version: 1; at: string; passed: boolean[] };
 export type LabCorrection = { checks: LabCheck[] } | { error: string };
@@ -21,5 +25,6 @@ export const labLocations = {
 } as const;
 
 export function labCheckCount(id: LabId) {
+  if (id.startsWith('real-')) return realLabCriteria(id as RealLabId).length;
   return id.startsWith('kcna-') ? 3 : 2;
 }

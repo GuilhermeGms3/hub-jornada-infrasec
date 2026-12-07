@@ -1,6 +1,6 @@
-import type { LabCheck, LabCorrection, LabId } from './lab-records';
+import type { LabCheck, LabCorrection, LegacyLabId } from './lab-records';
 
-type CcnaLabId = Exclude<LabId, 'kcna-node' | 'kcna-service'>;
+type CcnaLabId = Exclude<LegacyLabId, 'kcna-node' | 'kcna-service'>;
 type Rule = { title: string; pattern: RegExp };
 const connected = (prefix: string) =>
   new RegExp('^C\\s+' + prefix.replaceAll('.', '\\.') + '\\s+is directly connected,', 'mi');

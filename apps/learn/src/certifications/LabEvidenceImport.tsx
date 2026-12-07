@@ -4,7 +4,7 @@ import { saveLabResult } from './model';
 import type { LabCheck, LabCorrection, LabId } from './lab-records';
 
 const maxBytes = 160_000;
-type Field = { label: string; extension: '.json' | '.txt' };
+type Field = { label: string; extension: '.json' | '.txt' | '.cfg' };
 type LoadedFile = { name: string; text: string };
 type ReadState = { loading: true } | { error: string } | LoadedFile;
 
@@ -34,7 +34,12 @@ export function LabEvidenceImport({
     const request = (requests.current[index] ?? 0) + 1;
     requests.current[index] = request;
     setError('');
-    if (!file) return;
+    if (!file) {
+      setFiles((previous) =>
+        Object.fromEntries(Object.entries(previous).filter(([key]) => Number(key) !== index)),
+      );
+      return;
+    }
     if (
       !file.name.toLowerCase().endsWith(fields[index].extension) ||
       !file.size ||

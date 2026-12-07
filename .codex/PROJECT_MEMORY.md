@@ -1,5 +1,11 @@
 # Project Memory
 
+## Evidências dos onze labs externos
+
+- As 11 bancadas de configuração incluem roteiro guiado externo e importação local. Packet Tracer usa Running Config .cfg por equipamento; .pkt é para retomada no simulador. Azure usa o coletor PowerShell em labs/az104 e JSON versão 1.
+- A correção salva critérios de configuração no backup existente; arquivos brutos e identificadores da assinatura não são gravados no Hub. Estado operacional é observado na bancada.
+- Validação: 176 Vitest, 84 testes de navegador, lint e builds; coletor de rede validado com respostas controladas e rejeição de outra assinatura ativa. Packet Tracer instalado abriu no login Cisco; Azure CLI e assinatura autenticada indisponíveis. Execução com fontes reais pendente.
+
 ## Bancadas de configuração do zero
 
 - CCNA (semanas 2/3/4/6/7/8) e AZ-104 (1/4/5/8/10) têm 11 bancadas novas.
