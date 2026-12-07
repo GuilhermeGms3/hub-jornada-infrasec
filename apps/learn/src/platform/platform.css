@@ -405,6 +405,28 @@
 .available-unit h2 {
   margin: 12px 0;
 }
+
+.build-lab fieldset {
+  min-inline-size: 0;
+  margin-block: 1rem;
+}
+
+.build-field {
+  margin-block: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.build-field input,
+.build-field textarea {
+  display: block;
+  width: 100%;
+  max-width: 42rem;
+  font: inherit;
+}
+
+.build-field pre {
+  overflow-x: auto;
+}
 .learning-cycle {
   padding-left: 22px;
   margin: 20px 0;

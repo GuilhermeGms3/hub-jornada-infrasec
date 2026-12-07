@@ -1,5 +1,6 @@
 import { validateCcnaPractice } from './ccna-practice-model';
 import { az104LabIds } from './az104-labs';
+import { buildAttemptKeys } from './build-labs';
 import { labCheckCount, labIds, type LabId, type LabResult } from './lab-records';
 import type { CertificationProgress } from './types';
 import { certificationById, certificationRoute, lessonIndex } from './catalog';
@@ -98,6 +99,14 @@ export function resolveAz104Lab(
   return { ...progress, az104Solved: [...(progress.az104Solved ?? []), id] };
 }
 
+export function recordBuildLab(
+  progress: CertificationProgress,
+  key: string,
+): CertificationProgress {
+  if (!buildAttemptKeys.has(key) || progress.buildLabsSolved?.includes(key)) return progress;
+  return { ...progress, buildLabsSolved: [...(progress.buildLabsSolved ?? []), key] };
+}
+
 function validateLabResult(id: LabId, value: unknown) {
   const result = value as Partial<LabResult> | null;
   if (
@@ -140,6 +149,7 @@ export function validateCertifications(value: unknown): asserts value is Certifi
     'labs',
     'ccnaPractice',
     'az104Solved',
+    'buildLabsSolved',
   ]);
   if (value.version !== 1 || typeof value.route !== 'string' || !certificationRoute(value.route))
     throw new Error('Roteiro ou versão de certificações desconhecido.');
@@ -166,6 +176,15 @@ export function validateCertifications(value: unknown): asserts value is Certifi
       if (Object.hasOwn(value.labs, id)) validateLabResult(id, value.labs[id]);
     }
   }
+  const builds = value.buildLabsSolved;
+  if (
+    builds !== undefined &&
+    (!Array.isArray(builds) ||
+      builds.length > buildAttemptKeys.size ||
+      new Set(builds).size !== builds.length ||
+      builds.some((key) => typeof key !== 'string' || !buildAttemptKeys.has(key)))
+  )
+    throw new Error('Progresso das bancadas de configuração incompatível.');
   const keys = [...certificationById.values()].flatMap((c) =>
     c.weeks.map((w) => noteKey(c.id, w.number)),
   );

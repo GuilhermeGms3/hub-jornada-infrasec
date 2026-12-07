@@ -1,5 +1,12 @@
 # Project Memory
 
+## Bancadas de configuração do zero
+
+- CCNA (semanas 2/3/4/6/7/8) e AZ-104 (1/4/5/8/10) têm 11 bancadas novas.
+- Cada cenário começa vazio, com exemplos recolhidos no modo guiado e parâmetros diferentes no desafio. Campos IOS usam blocos por contexto e preservam ordem quando necessária; AZ-104 usa valores e vínculos por recurso. As verificações usam dependências do cenário. Não há emulação IOS ou provisionamento em nuvem.
+- Conclusão por modo no campo opcional buildLabsSolved do mesmo backup, com IDs validados. Rascunhos da configuração são temporários.
+- Validação: 172 Vitest, 82 Playwright do frontend, 2 da entrada raiz, lint, Prettier e ambos os builds.
+
 ## CCNA proteção, simulado variado e trilha AZ-104
 
 - CCNA semanas 5/8: 12 cenários novos de Rapid PVST+, controles L2 e ACL. O desafio suprime as dicas; oito cenários validam a forma completa de um comando dentro da simulação. Aulas aparecem antes das bancadas.

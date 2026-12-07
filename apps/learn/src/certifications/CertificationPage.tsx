@@ -6,6 +6,8 @@ import { Az104Checkpoint } from './Az104Checkpoint';
 import { Az104FieldPractice } from './Az104FieldPractice';
 import { Az104Review } from './Az104Review';
 import { TroubleshootingLab } from './TroubleshootingLab';
+import { BuildLab } from './BuildLab';
+import { buildLabsForWeek } from './build-labs';
 import { initialCcnaPractice, resolveCcnaLab } from './ccna-practice-model';
 import { labIds, labLocations } from './lab-records';
 import { ccnaEvidence, ccnaChecks, correctCcnaEvidence } from './ccna-evidence';
@@ -235,7 +237,11 @@ function Overview({ cert, store }: { cert: Certification; store: LearningStore }
               <p>{w.objective}</p>
               {w.blueprint && <small>Matriz v2.0: {w.blueprint}</small>}
             </div>
-            <span className="availability">Guia + base interna</span>
+            <span className="availability">
+              {buildLabsForWeek(cert.id, w.number).length
+                ? 'Configuração do zero'
+                : 'Guia + base interna'}
+            </span>
           </li>
         ))}
       </ol>
@@ -321,6 +327,9 @@ function Week({
             </li>
           ))}
       </ul>
+      {buildLabsForWeek(cert.id, week.number).map((lab) => (
+        <BuildLab key={lab.id} lab={lab} store={store} />
+      ))}
       {labs.map((networkLab) => (
         <section
           className="available-unit"

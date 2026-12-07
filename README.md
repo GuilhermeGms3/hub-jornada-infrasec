@@ -16,6 +16,16 @@ NSE 7 Secure Networking. Veja [entrega, reuso, validação e limites](docs/quali
 
 ### CCNA intensivo e laboratório de monitoramento
 
+As bancadas **Configuração do zero** aparecem após as aulas. No CCNA ficam nas
+semanas 2, 3, 4, 6, 7 e 8 (DHCP, rotas estáticas, VLAN/trunk/SVI, OSPFv2,
+PAT e ACL). No AZ-104 ficam nas semanas 1, 4, 5, 8 e 10 (Entra/RBAC, Storage,
+VM privada, VNet/NSG e Monitor). Cada bancada parte de campos vazios. O passo
+a passo mostra a função de cada etapa com um exemplo que você pode abrir.
+O desafio usa outros dados e oculta as dicas. A correção aponta os campos
+pendentes e os testes do cenário. A conclusão de cada modo fica no progresso
+e no backup. O Hub simula cenários delimitados no navegador, sem importar TXT,
+executar Cisco IOS ou provisionar recursos do Azure.
+
 No roteiro CCNA, semanas 1–6 aprofundam vida do pacote, /28/VLSM, rotas estáticas,
 Rapid PVST+ e OSPF. Há aulas do Jeremy sob demanda e orientação por semana,
 receitas de bancada e treinador de subnetting. As semanas 2, 3, 4 e 6 incluem

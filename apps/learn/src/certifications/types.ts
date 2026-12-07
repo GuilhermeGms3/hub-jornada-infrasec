@@ -43,6 +43,7 @@ export interface CertificationProgress {
   notes: Record<string, string>;
   ccnaPractice?: CcnaPracticeProgress;
   az104Solved?: string[];
+  buildLabsSolved?: string[];
   labs?: Partial<Record<LabId, LabResult>>;
   attempts: {
     id: string;
