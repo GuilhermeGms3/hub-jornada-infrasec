@@ -34,18 +34,36 @@ function Choices({
   name: string;
   options: Question['options'];
   value?: string;
-  onChange: (answer: 'a' | 'b' | 'c') => void;
+  onChange: (answer: string) => void;
 }) {
+  const multi = question.selectionCount > 1;
+  const selected = value ?? '';
   return (
     <fieldset>
       <legend>{question.prompt}</legend>
+      {multi && (
+        <p>
+          Selecione {question.selectionCount} opções · {selected.length} marcada(s)
+        </p>
+      )}
       {options.map((option) => (
         <label key={option.id} className="option">
           <input
-            type="radio"
+            type={multi ? 'checkbox' : 'radio'}
             name={name}
-            checked={value === option.id}
-            onChange={() => onChange(option.id as 'a' | 'b' | 'c')}
+            checked={selected.includes(option.id)}
+            disabled={
+              multi && selected.length >= question.selectionCount && !selected.includes(option.id)
+            }
+            onChange={() =>
+              onChange(
+                !multi
+                  ? option.id
+                  : selected.includes(option.id)
+                    ? selected.replace(option.id, '')
+                    : [...selected, option.id].sort().join(''),
+              )
+            }
           />
           <span>{option.text}</span>
         </label>
@@ -91,7 +109,9 @@ function ExamSession({ store, onFinish }: { store: LearningStore; onFinish: () =
         Tempo restante {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}
       </p>
       <p aria-live="polite">
-        Questão {index + 1} de {order.length} · {Object.keys(answers).length} respondidas
+        Questão {index + 1} de {order.length} ·{' '}
+        {order.filter(({ item }) => answers[item.id]?.length === item.exam.selectionCount).length}{' '}
+        respondidas
       </p>
       {secs > 0 ? (
         <Choices
@@ -100,7 +120,11 @@ function ExamSession({ store, onFinish }: { store: LearningStore; onFinish: () =
           options={options}
           value={answers[item.id]}
           onChange={(answer) => {
-            if (Date.now() < deadline) setAnswers({ ...answers, [item.id]: answer });
+            if (Date.now() >= deadline) return;
+            const next = { ...answers };
+            if (answer) next[item.id] = answer;
+            else delete next[item.id];
+            setAnswers(next);
           }}
         />
       ) : (
@@ -131,9 +155,10 @@ export function CcnaExam({ store }: { store: LearningStore }) {
     <section className="available-unit" aria-label="Simulado CCNA">
       <h2>Simulado autoral CCNA</h2>
       <p>
-        20 questões em 30 minutos, com 5/5/4/4/2 por domínio. EtherChannel, HSRP/VRRP, NAT/PAT e ACL
-        têm questões alternadas entre tentativas. A ordem dos itens e das alternativas varia. A
-        tentativa é salva ao corrigir; sair durante a prova encerra a sessão em andamento.
+        20 questões em 30 minutos, com 5/5/4/4/2 por domínio. Cada domínio inclui múltipla seleção,
+        corrigida pelo conjunto completo de opções. O sorteio prioriza questões diferentes da última
+        tentativa. A tentativa é salva ao corrigir; sair durante a prova encerra a sessão em
+        andamento.
       </p>
       {running ? (
         <ExamSession store={store} onFinish={() => setRunning(false)} />
@@ -181,13 +206,19 @@ export function CcnaExam({ store }: { store: LearningStore }) {
                           ? 'Incorreto'
                           : 'Em branco'}{' '}
                       · sua resposta:{' '}
-                      {item.exam.options.find((option) => option.id === last.answers[item.id])
-                        ?.text ?? 'em branco'}
+                      {item.exam.options
+                        .filter((option) => last.answers[item.id]?.includes(option.id))
+                        .map((option) => option.text)
+                        .join(' · ') || 'em branco'}
                       .
                     </p>
                     <p>
                       <strong>Resposta esperada:</strong>{' '}
-                      {item.exam.options.find((option) => option.id === item.exam.correct)?.text}.
+                      {item.exam.options
+                        .filter((option) => item.exam.correct.includes(option.id))
+                        .map((option) => option.text)
+                        .join(' · ')}
+                      .
                     </p>
                     <p>{item.exam.explanation}</p>
                     <a href={certificationHref('ccna', item.week)}>

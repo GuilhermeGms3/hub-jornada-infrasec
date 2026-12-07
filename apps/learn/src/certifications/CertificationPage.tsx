@@ -1,5 +1,10 @@
 import { CcnaExam, CcnaReview } from './CcnaExam';
 import { labsForWeek } from './network-labs';
+import { az104LabsForWeek } from './az104-labs';
+import { az104Lessons } from './az104-curriculum';
+import { Az104Checkpoint } from './Az104Checkpoint';
+import { Az104FieldPractice } from './Az104FieldPractice';
+import { Az104Review } from './Az104Review';
 import { TroubleshootingLab } from './TroubleshootingLab';
 import { initialCcnaPractice, resolveCcnaLab } from './ccna-practice-model';
 import { labIds, labLocations } from './lab-records';
@@ -20,6 +25,7 @@ import {
   initialCertifications,
   noteKey,
   recordReading,
+  resolveAz104Lab,
   saveNote,
   submitComprehension,
 } from './model';
@@ -29,10 +35,13 @@ import { MaskDemo, FlowDiagram } from '../components/Diagrams';
 import { PolicyWalkthrough } from './PolicyWalkthrough';
 
 const lessons = new Map(
-  [...networkLessons, ...securityLessons, ...cloudLessons, ...operationsLessons].map((l) => [
-    l.id,
-    l,
-  ]),
+  [
+    ...networkLessons,
+    ...securityLessons,
+    ...cloudLessons,
+    ...operationsLessons,
+    ...az104Lessons,
+  ].map((l) => [l.id, l]),
 );
 const groups = ['Todas', 'Redes', 'Fortinet', 'Cloud', 'Segurança', 'Sistemas'];
 const related: Record<string, [string, string][]> = {
@@ -60,7 +69,7 @@ function Catalog({ store, practice }: { store: LearningStore; practice: boolean 
     <article>
       <h1 tabIndex={-1}>{practice ? 'Prática de certificações' : 'Guia de certificações'}</h1>
       <p className="platform-lead">
-        Um roteiro de 12 semanas para cada objetivo. CCNA 2.0 e Fortinet em destaque.
+        Um roteiro de 12 semanas para cada objetivo. CCNA 2.0, AZ-104 e Fortinet em destaque.
       </p>
       <p>
         Escolha uma certificação por vez. Cada semana liga explicações e casos internos a uma
@@ -68,12 +77,14 @@ function Catalog({ store, practice }: { store: LearningStore; practice: boolean 
         prazo quando necessário.
       </p>
       <details className="cert-scope">
-        <summary>Disponível agora: 16 roteiros e {lessonIndex.size} aulas-base</summary>
+        <summary>
+          Disponível agora: {certifications.length} roteiros e {lessonIndex.size} aulas e casos
+        </summary>
         <p>
-          São 16 roteiros, {lessonIndex.size} aulas-base e casos comentados, além das unidades
-          R01–R04. As aulas compartilhadas são contadas uma vez, mesmo quando aparecem em mais de um
-          roteiro. Cada semana informa o aprofundamento específico ainda necessário. Não há curso
-          completo ou simulado calibrado para todos os exames.
+          São {certifications.length} roteiros, {lessonIndex.size} aulas-base e casos comentados,
+          além das unidades R01–R04. As aulas compartilhadas são contadas uma vez, mesmo quando
+          aparecem em mais de um roteiro. Cada semana informa o aprofundamento específico ainda
+          necessário. Não há curso completo ou simulado calibrado para todos os exames.
         </p>
       </details>
       {store.envelope.certifications && (
@@ -274,7 +285,13 @@ function Week({
           (id) => ccnaEvidence[id].week === week.number,
         )
       : undefined;
-  const labs = cert.id === 'ccna' ? labsForWeek(week.number) : [];
+  const labs =
+    cert.id === 'ccna'
+      ? labsForWeek(week.number)
+      : cert.id === 'az104'
+        ? az104LabsForWeek(week.number)
+        : [];
+  const solved = cert.id === 'az104' ? p.az104Solved : p.ccnaPractice?.solvedLabs;
   const key = noteKey(cert.id, week.number);
   const note = p.notes[key] || '';
   const [error, setError] = useState('');
@@ -291,6 +308,19 @@ function Week({
           integral demonstrada.
         </p>
       )}
+      <h2>Estude aqui</h2>
+      <ul className="cert-lesson-links">
+        {week.lessons
+          .filter((id) => !id.startsWith('az104-check-'))
+          .map((id) => (
+            <li key={id}>
+              <a href={certificationHref(cert.id, week.number, id)}>{lessonIndex.get(id)!.title}</a>
+              <span>
+                {p.read.includes(id) ? 'Leitura registrada' : 'Aula-base com exemplo e exercício'}
+              </span>
+            </li>
+          ))}
+      </ul>
       {labs.map((networkLab) => (
         <section
           className="available-unit"
@@ -305,23 +335,32 @@ function Week({
             controls={networkLab.controls}
             probes={networkLab.probes}
             onResolved={(id) =>
-              store.updateCertifications((current) => ({
-                ...current,
-                ccnaPractice: resolveCcnaLab(current.ccnaPractice ?? initialCcnaPractice(), id),
-              }))
+              store.updateCertifications((current) =>
+                cert.id === 'az104'
+                  ? resolveAz104Lab(current, id)
+                  : {
+                      ...current,
+                      ccnaPractice: resolveCcnaLab(
+                        current.ccnaPractice ?? initialCcnaPractice(),
+                        id,
+                      ),
+                    },
+              )
             }
           />
           <p>
-            {
-              networkLab.cases.filter((scenario) =>
-                p.ccnaPractice?.solvedLabs.includes(scenario.id),
-              ).length
-            }
-            /{networkLab.cases.length} cenários já resolvidos
+            {networkLab.cases.filter((scenario) => solved?.includes(scenario.id)).length}/
+            {networkLab.cases.length} cenários já resolvidos
             {store.locked ? ' · sessão sem gravação local' : ''}.
           </p>
         </section>
       ))}
+      {cert.id === 'az104' && week.number === 12 && (
+        <>
+          <Az104Checkpoint store={store} />
+          <Az104Review progress={p} />
+        </>
+      )}
       {cert.id === 'ccna' && week.number === 12 && (
         <>
           <CcnaExam store={store} />
@@ -329,6 +368,7 @@ function Week({
         </>
       )}
       {cert.id === 'ccna' && <CcnaSupport week={week.number} />}
+      {cert.id === 'az104' && <Az104FieldPractice week={week.number} />}
       {ccnaLab && (
         <section className="available-unit">
           <h2>Evidências da bancada externa · {ccnaEvidence[ccnaLab].title}</h2>
@@ -350,17 +390,6 @@ function Week({
           </p>
         </section>
       )}
-      <h2>Estude aqui</h2>
-      <ul className="cert-lesson-links">
-        {week.lessons.map((id) => (
-          <li key={id}>
-            <a href={certificationHref(cert.id, week.number, id)}>{lessonIndex.get(id)!.title}</a>
-            <span>
-              {p.read.includes(id) ? 'Leitura registrada' : 'Aula-base com exemplo e exercício'}
-            </span>
-          </li>
-        ))}
-      </ul>
       <section className="available-unit">
         <h2>Prática da semana</h2>
         <p>{week.practice}</p>

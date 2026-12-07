@@ -19,7 +19,9 @@ function read(name) {
   return module.exports;
 }
 const lessons = ['network', 'security', 'cloud', 'operations'].flatMap((name) => read('lessons-' + name)[name + 'Lessons']);
-const plans = [...read('plans-network').networkPlans, ...read('plans-other').otherPlans];
+const { az104Lessons, az104Plan } = read('az104-curriculum');
+lessons.push(...az104Lessons);
+const plans = [...read('plans-network').networkPlans, ...read('plans-other').otherPlans, az104Plan];
 if (new Set(lessons.map((l) => l.id)).size !== lessons.length) throw new Error('Duplicate lessons');
 if (new Set(plans.map((p) => p.id)).size !== plans.length) throw new Error('Duplicate plans');
 for (const p of plans) {

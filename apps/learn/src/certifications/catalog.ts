@@ -1,8 +1,9 @@
 import { networkPlans } from './plans-network';
 import { otherPlans } from './plans-other';
+import { az104Plan } from './az104-curriculum';
 import index from './lesson-index.json' with { type: 'json' };
 
-export const certifications = [...networkPlans, ...otherPlans];
+export const certifications = [...networkPlans, ...otherPlans, az104Plan];
 export const certificationById = new Map(certifications.map((c) => [c.id, c]));
 export const lessonIndex = new Map(index.map((l) => [l.id, l]));
 export const certificationHref = (id: string, week?: number, lesson?: string) =>

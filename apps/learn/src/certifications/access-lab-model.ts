@@ -9,6 +9,7 @@ export type LabScenario = {
   explanation: string;
   evidence: string[];
   verify: string[];
+  command?: { context: string; expected: string };
 };
 
 export const aaaControls = [

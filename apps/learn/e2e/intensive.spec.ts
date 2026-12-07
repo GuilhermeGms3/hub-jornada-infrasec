@@ -1,4 +1,8 @@
 import { test, expect } from '@playwright/test';
+import {
+  nextCcnaReview,
+  type CcnaPracticeProgress,
+} from '../src/certifications/ccna-practice-model';
 test('subnetting gera variante e corrige /28 no desktop e mobile', async ({ page }) => {
   await page.goto('/#/certificacao/ccna/semana/2');
   await page.getByLabel('Rede', { exact: true }).fill('160');
@@ -43,9 +47,18 @@ test('simulado persiste correção e revisão oferece uma variante após erro', 
   await expect(exam.getByText(/0\/20 acertos/)).toBeVisible();
   const review = page.getByRole('region', { name: 'Revisão pelos erros' });
   await expect(review.getByText(/20 pendência/)).toBeVisible();
-  await review
-    .getByRole('radio', { name: 'Comparar os contadores por interface e testar um cabo conhecido' })
-    .check();
+  const saved = await page.evaluate(
+    (): CcnaPracticeProgress =>
+      JSON.parse(localStorage.getItem('infrasec-learn:v1')!).certifications.ccnaPractice,
+  );
+  const { review: question } = nextCcnaReview(saved)!;
+  for (const option of question.options.filter((choice) => question.correct.includes(choice.id)))
+    await review
+      .getByRole(question.selectionCount > 1 ? 'checkbox' : 'radio', {
+        name: option.text,
+        exact: true,
+      })
+      .check();
   await review.getByRole('button', { name: 'Corrigir revisão' }).click();
   await expect(review.getByRole('status')).toContainText('Correto');
   await review.getByRole('button', { name: 'Continuar revisão' }).click();
@@ -53,4 +66,25 @@ test('simulado persiste correção e revisão oferece uma variante após erro', 
   await page.goto('/#/certificacao/ccna');
   await page.getByRole('link', { name: /Simulado e revisão.*19 pendências/ }).click();
   await expect(review.getByText(/19 pendência/)).toBeVisible();
+});
+
+test('simulado CCNA corrige múltipla seleção como conjunto e persiste após recarregar', async ({
+  page,
+}) => {
+  await page.goto('/#/certificacao/ccna/semana/12');
+  const exam = page.getByRole('region', { name: 'Simulado CCNA' });
+  await exam.getByRole('button', { name: 'Iniciar simulado' }).click();
+  while (!(await exam.getByRole('checkbox').count()))
+    await exam.getByRole('button', { name: 'Próxima' }).click();
+  const choices = exam.getByRole('checkbox');
+  await expect(choices).toHaveCount(4);
+  await choices.nth(0).check();
+  await expect(exam.getByText(/0 respondidas/)).toBeVisible();
+  await choices.nth(1).check();
+  await expect(exam.getByText(/1 respondidas/)).toBeVisible();
+  await expect(choices.nth(2)).toBeDisabled();
+  page.once('dialog', (dialog) => dialog.accept());
+  await exam.getByRole('button', { name: 'Encerrar e corrigir' }).click();
+  await page.reload();
+  await expect(exam.getByRole('heading', { name: 'Último resultado' })).toBeVisible();
 });

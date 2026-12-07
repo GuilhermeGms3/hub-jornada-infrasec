@@ -1,5 +1,12 @@
 # Project Memory
 
+## CCNA proteção, simulado variado e trilha AZ-104
+
+- CCNA semanas 5/8: 12 cenários novos de Rapid PVST+, controles L2 e ACL. O desafio suprime as dicas; oito cenários validam a forma completa de um comando dentro da simulação. Aulas aparecem antes das bancadas.
+- CCNA: banco com 50 itens e respectivas variantes. Sorteio 5/5/4/4/2, múltipla seleção por domínio, conjunto completo para acerto e prioridade para itens ausentes na última tentativa. Tentativas anteriores permanecem válidas.
+- AZ-104: 12 semanas, 19 aulas, 24 cenários, 10 casos formativos e revisão pelo último erro por aula. Conclusão de bancada no campo opcional az104Solved. Receitas complementares Azure CLI/Bicep no Hub; operações reais dependem da assinatura do aluno.
+- Validação: 169 Vitest, 80 cenários Playwright do frontend verificados e 2 da entrada raiz. O teste de subdiretório que colidiu na porta 4184 em modo totalmente paralelo passou em modo serial. Lint, typecheck, formatação dos arquivos tocados e ambos os builds passaram.
+
 ## EtherChannel, FHRP, NAT e ACL na CCNA
 - Semanas 5–8: onze cenários simulados adicionais. Semana 6 oferece OSPF e HSRP/VRRP. Mesma correção por evidências antes/depois e registro de conclusão.
 - Banco de 28 questões e suas 28 variantes. Cada simulado mantém 20 itens (5/5/4/4/2) e alterna um item novo para cada um dos quatro objetivos. O resultado salva os IDs apresentados. Backups de 20 itens sem itemIds continuam válidos e mantêm suas notas e pendências.

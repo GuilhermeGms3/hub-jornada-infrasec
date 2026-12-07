@@ -4,15 +4,14 @@
 
 ### Certificações: CCNA 2.0, Fortinet e demais percursos
 
-**Guia de certificações** agora abre 16 roteiros próprios de 12 semanas: CCNA v2.0,
-Fortinet NSE 1–7, AWS CLF-C02, AZ-900, SC-900, SC-200, SC-300, Security+, Linux Essentials
-e KCNA. São 73 aulas-base internas em português, exemplos e casos de compreensão
+**Guia de certificações** agora abre 17 roteiros próprios de 12 semanas: CCNA v2.0,
+Fortinet NSE 1–7, AWS CLF-C02, AZ-900, AZ-104, SC-900, SC-200, SC-300, Security+, Linux Essentials
+e KCNA. São 102 aulas e casos internos em português, com exemplos e exercícios
 comentados, com prática específica e caderno por semana. Leitura e respostas ficam
 na mesma cópia das unidades R01–R04. Não é necessário abrir MD/TXT para essas aulas.
 
 Abra `http://127.0.0.1:4173/platform/index.html#/certificacoes` após `npm run dev`.
-Os roteiros indicam o aprofundamento ainda necessário; não representam 16 cursos
-integrais ou simulados calibrados. NSE 5 destaca SD-WAN Core, NSE 6 FortiManager e
+Os roteiros indicam o aprofundamento ainda necessário. NSE 5 destaca SD-WAN Core, NSE 6 FortiManager e
 NSE 7 Secure Networking. Veja [entrega, reuso, validação e limites](docs/quality/CERTIFICATION_EXPANSION.md).
 
 ### CCNA intensivo e laboratório de monitoramento
@@ -23,13 +22,27 @@ receitas de bancada e treinador de subnetting. As semanas 2, 3, 4 e 6 incluem
 laboratórios interativos de DHCP, rotas IPv4/IPv6, VLAN/trunk/SVI e OSPF.
 As semanas 5 a 8 também incluem EtherChannel L2/L3, HSRP/VRRP, NAT/PAT e ACL
 IPv4 dentro do Hub. Cada ajuste pede um reteste da topologia simulada.
-Na semana 12, cada simulado tem 20 questões. O banco tem 28 questões de prova
-e 28 variantes para revisão. EtherChannel, HSRP/VRRP, NAT/PAT e ACL alternam
-entre dois itens por tema. A conclusão dos cenários, o último
+Na semana 5, pratique quatro proteções Rapid PVST+. Na semana 8, pratique cinco
+proteções de camada 2 e ACLs padrão, numeradas e nomeadas. O modo desafio retira
+as dicas e em oito casos verifica um comando digitado da bancada.
+Na semana 12, cada simulado tem 20 questões e 30 minutos. O banco tem 50 questões
+e 50 variantes para revisão. O sorteio preserva a distribuição por domínio,
+prioriza itens diferentes da última tentativa e inclui múltipla seleção em cada
+domínio. A conclusão dos cenários, o último
 resultado e a fila fazem parte do progresso local e do backup.
 Na semana 10, estude e simule a sala de servidores; o sistema real MIT de Brendo Nery
 está em `projetos/monitoramento-sala-servidores`, com execução Docker independente.
 Veja [escopo, fontes e limites](docs/quality/CCNA_INTENSIVE_MONITORING.md).
+
+### AZ-104 · Azure Administrator Associate
+
+Abra **Guia de certificações → Cloud → AZ-104**. As 12 semanas cobrem identidade
+e governança, armazenamento, computação, redes virtuais e monitoramento e
+recuperação conforme os [objetivos da Microsoft](https://learn.microsoft.com/pt-br/credentials/certifications/resources/study-guides/az-104).
+Há 19 aulas, 24 cenários simulados com reteste e conclusão persistida, 10 casos
+de avaliação na semana 12 e revisão das últimas respostas erradas. A prática
+complementar de Bicep, rotas e regras efetivas usa uma assinatura de laboratório
+do aluno. O Hub executa as simulações localmente no navegador.
 
 ### Prática avançada CCNA
 

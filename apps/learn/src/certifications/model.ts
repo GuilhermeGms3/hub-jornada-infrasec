@@ -1,4 +1,5 @@
 import { validateCcnaPractice } from './ccna-practice-model';
+import { az104LabIds } from './az104-labs';
 import { labCheckCount, labIds, type LabId, type LabResult } from './lab-records';
 import type { CertificationProgress } from './types';
 import { certificationById, certificationRoute, lessonIndex } from './catalog';
@@ -89,6 +90,14 @@ export function saveLabResult(
   return { ...progress, labs: { ...progress.labs, [id]: result } };
 }
 
+export function resolveAz104Lab(
+  progress: CertificationProgress,
+  id: string,
+): CertificationProgress {
+  if (!az104LabIds.has(id) || progress.az104Solved?.includes(id)) return progress;
+  return { ...progress, az104Solved: [...(progress.az104Solved ?? []), id] };
+}
+
 function validateLabResult(id: LabId, value: unknown) {
   const result = value as Partial<LabResult> | null;
   if (
@@ -122,7 +131,16 @@ export function validateCertifications(value: unknown): asserts value is Certifi
     if (typeof v !== 'string' || v.length > max)
       throw new Error('Texto inválido nas certificações.');
   }
-  object(value, ['version', 'route', 'read', 'notes', 'attempts', 'labs', 'ccnaPractice']);
+  object(value, [
+    'version',
+    'route',
+    'read',
+    'notes',
+    'attempts',
+    'labs',
+    'ccnaPractice',
+    'az104Solved',
+  ]);
   if (value.version !== 1 || typeof value.route !== 'string' || !certificationRoute(value.route))
     throw new Error('Roteiro ou versão de certificações desconhecido.');
   if (
@@ -133,6 +151,15 @@ export function validateCertifications(value: unknown): asserts value is Certifi
   )
     throw new Error('Leituras de certificações inválidas.');
   if (value.ccnaPractice !== undefined) validateCcnaPractice(value.ccnaPractice);
+  const solved = value.az104Solved;
+  if (
+    solved !== undefined &&
+    (!Array.isArray(solved) ||
+      solved.length > az104LabIds.size ||
+      new Set(solved).size !== solved.length ||
+      solved.some((id) => typeof id !== 'string' || !az104LabIds.has(id)))
+  )
+    throw new Error('Progresso das bancadas AZ-104 incompatível.');
   if (value.labs !== undefined) {
     object(value.labs, [...labIds]);
     for (const id of labIds) {

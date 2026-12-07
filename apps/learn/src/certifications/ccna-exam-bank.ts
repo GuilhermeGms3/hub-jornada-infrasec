@@ -1,3 +1,5 @@
+import { ccnaChallengeBank } from './ccna-challenge-bank';
+
 type Item = [
   prompt: string,
   correct: string,
@@ -376,6 +378,7 @@ function question(row: Item) {
     prompt,
     explanation,
     correct: 'a',
+    selectionCount: 1,
     options: [
       { id: 'a', text: correct },
       { id: 'b', text: second },
@@ -547,16 +550,18 @@ export const ccnaExpansionBank = expansion.map(([objective, week, exam, review],
   review: question(review),
 }));
 
-export const ccnaQuestionPool = [...ccnaExamBank, ...ccnaExpansionBank];
+export const ccnaQuestionPool = [...ccnaExamBank, ...ccnaExpansionBank, ...ccnaChallengeBank];
+export const ccnaDomainCounts = [5, 5, 4, 4, 2];
 
 export function selectCcnaExam(previous: readonly string[] = [], random = Math.random) {
-  return ccnaExamBank.map((item) => {
-    const replacements = ccnaExpansionBank.filter(
-      (candidate) => candidate.objective === item.objective,
-    );
-    if (!replacements.length) return item;
-    const fresh = replacements.filter((candidate) => !previous.includes(candidate.id));
-    const choices = fresh.length ? fresh : replacements;
-    return choices[Math.floor(random() * choices.length)];
+  const seen = new Set(previous);
+  return ccnaDomainCounts.flatMap((count, index) => {
+    const choices = ccnaQuestionPool
+      .filter((item) => item.objective.startsWith(index + 1 + '.'))
+      .map((item) => ({ item, rank: Number(seen.has(item.id)) + random() }))
+      .sort((a, b) => a.rank - b.rank)
+      .map(({ item }) => item);
+    const multi = choices.find((item) => item.exam.selectionCount > 1)!;
+    return [multi, ...choices.filter((item) => item !== multi).slice(0, count - 1)];
   });
 }

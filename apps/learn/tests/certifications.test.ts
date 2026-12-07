@@ -9,6 +9,7 @@ import { networkLessons } from '../src/certifications/lessons-network';
 import { securityLessons } from '../src/certifications/lessons-security';
 import { cloudLessons } from '../src/certifications/lessons-cloud';
 import { operationsLessons } from '../src/certifications/lessons-operations';
+import { az104Lessons } from '../src/certifications/az104-curriculum';
 import {
   initialCertifications,
   noteKey,
@@ -28,7 +29,13 @@ import {
 import { initialCoursework } from '../src/coursework/model';
 import { policyTrace } from '../src/certifications/PolicyWalkthrough';
 
-const lessons = [...networkLessons, ...securityLessons, ...cloudLessons, ...operationsLessons];
+const lessons = [
+  ...networkLessons,
+  ...securityLessons,
+  ...cloudLessons,
+  ...operationsLessons,
+  ...az104Lessons,
+];
 const started = () => ({
   ...initialCertifications(),
   route: 'certificacao/ccna/semana/2/aula/subnetting',
@@ -66,6 +73,7 @@ describe('roteiros e ensino com disponibilidade explícita', () => {
       'securityplus',
       'linux',
       'kcna',
+      'az104',
     ]);
     expect(new Set(certifications.map((c) => c.id)).size).toBe(certifications.length);
     for (const c of certifications) {
@@ -98,7 +106,7 @@ describe('roteiros e ensino com disponibilidade explícita', () => {
       expect(certificationRoute(route)).toBeNull();
   });
   it('o índice usado no backup corresponde exatamente às aulas e opções publicadas', () => {
-    expect(lessons).toHaveLength(73);
+    expect(az104Lessons).toHaveLength(29);
     expect(lessonIndex.size).toBe(lessons.length);
     for (const l of lessons) {
       expect(lessonIndex.get(l.id)).toEqual({

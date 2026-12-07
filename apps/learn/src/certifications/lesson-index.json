@@ -509,5 +509,208 @@
     "version": "1.0",
     "options": ["o1", "o2", "o3"],
     "correct": "o2"
+  },
+  {
+    "id": "az104-entra",
+    "title": "Entra ID: usuários, grupos, convidados e SSPR",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o1"
+  },
+  {
+    "id": "az104-rbac",
+    "title": "RBAC: ações, escopos e acesso efetivo",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o3"
+  },
+  {
+    "id": "az104-policy",
+    "title": "Azure Policy, tags e locks",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o2"
+  },
+  {
+    "id": "az104-hierarchy",
+    "title": "Assinaturas, grupos de gerenciamento e custos",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o1"
+  },
+  {
+    "id": "az104-storage-access",
+    "title": "Storage: SAS, firewall e identidade",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o3"
+  },
+  {
+    "id": "az104-storage-resilience",
+    "title": "Redundância, replicação, criptografia e AzCopy",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o2"
+  },
+  {
+    "id": "az104-blob-files",
+    "title": "Blob, Azure Files e recuperação de dados",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o1"
+  },
+  {
+    "id": "az104-bicep",
+    "title": "ARM, Bicep e implantação repetível",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o3"
+  },
+  {
+    "id": "az104-vm",
+    "title": "VMs, discos, criptografia, movimentos e VMSS",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o2"
+  },
+  {
+    "id": "az104-containers",
+    "title": "ACR, Azure Container Instances e Container Apps",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o1"
+  },
+  {
+    "id": "az104-app-service",
+    "title": "App Service: planos, slots, TLS e integração",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o3"
+  },
+  {
+    "id": "az104-vnet",
+    "title": "VNet, sub-redes, peering, IP público e UDR",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o2"
+  },
+  {
+    "id": "az104-nsg",
+    "title": "NSG, ASG e Bastion",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o1"
+  },
+  {
+    "id": "az104-endpoints",
+    "title": "Service endpoints, private endpoints e Azure DNS",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o3"
+  },
+  {
+    "id": "az104-load-balancer",
+    "title": "Load Balancer: frontend, backend, portas e sondas",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o2"
+  },
+  {
+    "id": "az104-monitor",
+    "title": "Azure Monitor: métricas, logs e alertas",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o1"
+  },
+  {
+    "id": "az104-recovery",
+    "title": "Azure Backup, pontos de recuperação e Site Recovery",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o3"
+  },
+  {
+    "id": "az104-capstone",
+    "title": "Caso integrado: publicar e operar uma aplicação privada",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o2"
+  },
+  {
+    "id": "az104-checkpoint",
+    "title": "Revisão integrada: localizar a fronteira da falha",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o1"
+  },
+  {
+    "id": "az104-check-guest",
+    "title": "Caso de avaliação · Identidade",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o1"
+  },
+  {
+    "id": "az104-check-lock",
+    "title": "Caso de avaliação · Governança",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o3"
+  },
+  {
+    "id": "az104-check-shares",
+    "title": "Caso de avaliação · Storage",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o2"
+  },
+  {
+    "id": "az104-check-storage-region",
+    "title": "Caso de avaliação · Storage",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o1"
+  },
+  {
+    "id": "az104-check-deploy",
+    "title": "Caso de avaliação · Computação",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o3"
+  },
+  {
+    "id": "az104-check-container",
+    "title": "Caso de avaliação · Computação",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o2"
+  },
+  {
+    "id": "az104-check-nsg-priority",
+    "title": "Caso de avaliação · Redes",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o1"
+  },
+  {
+    "id": "az104-check-private-resolution",
+    "title": "Caso de avaliação · Redes",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o3"
+  },
+  {
+    "id": "az104-check-alerts",
+    "title": "Caso de avaliação · Monitoramento",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o2"
+  },
+  {
+    "id": "az104-check-restore",
+    "title": "Caso de avaliação · Recuperação",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o1"
   }
 ]

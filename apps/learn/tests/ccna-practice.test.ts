@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ccnaExamBank,
-  ccnaExpansionBank,
+  ccnaDomainCounts,
   ccnaQuestionPool,
   selectCcnaExam,
 } from '../src/certifications/ccna-exam-bank';
@@ -25,7 +25,7 @@ describe('CCNA practice', () => {
     ).toEqual([5, 5, 4, 4, 2]);
     expect(
       new Set(ccnaQuestionPool.flatMap((item) => [item.exam.prompt, item.review.prompt])).size,
-    ).toBe(56);
+    ).toBe(ccnaQuestionPool.length * 2);
   });
   it('acerto na variante resolve só a pendência daquela questão', () => {
     const [first, second, ...rest] = ccnaExamBank;
@@ -78,12 +78,16 @@ it('alterna as questões novas, corrige apenas as 20 sorteadas e preserva a tent
     first.map((item) => item.id),
     () => 0,
   );
-  const expanded = new Set(ccnaExpansionBank.map((item) => item.id));
   const oldIds = new Set(ccnaExamBank.map((item) => item.id));
-  expect(first.filter((item) => expanded.has(item.id))).toHaveLength(4);
-  expect(
-    second.filter((item) => expanded.has(item.id) && !first.some((prev) => prev.id === item.id)),
-  ).toHaveLength(4);
+  for (const form of [first, second]) {
+    expect(
+      ccnaDomainCounts.map(
+        (_, index) => form.filter((item) => item.objective.startsWith(index + 1 + '.')).length,
+      ),
+    ).toEqual(ccnaDomainCounts);
+    expect(form.filter((item) => item.exam.selectionCount > 1).length).toBeGreaterThanOrEqual(5);
+  }
+  expect(second.filter((item) => first.some((prev) => prev.id === item.id))).toHaveLength(0);
   const at = '2026-12-03T00:00:00.000Z';
   const latest = finishCcnaExam(
     initial,
@@ -112,6 +116,17 @@ it('alterna as questões novas, corrige apenas as 20 sorteadas e preserva a tent
       ccnaPractice: { ...next, last: { ...next.last, itemIds: ['v2-1'] } },
     }),
   ).toThrow();
-  const added = first.find((item) => expanded.has(item.id))!;
+  const added = first.find((item) => item.exam.selectionCount > 1)!;
   expect(reviewCcnaAnswer(latest, added.id, added.review.correct).pending).not.toContain(added.id);
+  const ids = first.map((item) => item.id);
+  const full = finishCcnaExam(initial, { [added.id]: added.exam.correct }, at, ids);
+  expect(full.pending).not.toContain(added.id);
+  expect(() =>
+    validateCertifications({ ...initialCertifications(), ccnaPractice: full }),
+  ).not.toThrow();
+  const partial = finishCcnaExam(initial, { [added.id]: added.exam.correct[0] }, at, ids);
+  expect(partial.pending).toContain(added.id);
+  expect(() =>
+    validateCertifications({ ...initialCertifications(), ccnaPractice: partial }),
+  ).not.toThrow();
 });

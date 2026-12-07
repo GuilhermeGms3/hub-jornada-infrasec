@@ -1,8 +1,7 @@
-import { ccnaExamBank, ccnaQuestionPool } from './ccna-exam-bank';
+import { ccnaDomainCounts, ccnaExamBank, ccnaQuestionPool } from './ccna-exam-bank';
 import { labsForWeek } from './network-labs';
 
-type Answer = 'a' | 'b' | 'c';
-export type ExamAnswers = Record<string, Answer>;
+export type ExamAnswers = Record<string, string>;
 export type CcnaPracticeProgress = {
   version: 1;
   last?: { at: string; answers: ExamAnswers; itemIds?: string[] };
@@ -93,11 +92,27 @@ function validExamItemIds(value: unknown): value is string[] {
     !idList(value, (id) => items.has(id), ccnaExamBank.length)
   )
     return false;
-  const expected = ccnaExamBank.map((item) => item.objective).sort();
-  return value
-    .map((id) => items.get(id)!.objective)
-    .sort()
-    .every((objective, index) => objective === expected[index]);
+  return ccnaDomainCounts.every(
+    (count, index) =>
+      value.filter((id) => items.get(id)!.objective.startsWith(index + 1 + '.')).length === count,
+  );
+}
+
+function validAnswer(id: string, answer: unknown) {
+  const question = items.get(id)?.exam;
+  if (
+    !question ||
+    typeof answer !== 'string' ||
+    answer.length === 0 ||
+    answer.length > question.selectionCount
+  )
+    return false;
+  const selected = [...answer];
+  return (
+    selected.sort().join('') === answer &&
+    new Set(selected).size === selected.length &&
+    selected.every((option) => question.options.some((entry) => entry.id === option))
+  );
 }
 
 export function validateCcnaPractice(value: unknown) {
@@ -126,9 +141,7 @@ export function validateCcnaPractice(value: unknown) {
         ([id, answer]) =>
           !(Array.isArray(last.itemIds)
             ? last.itemIds.includes(id)
-            : ccnaExamBank.some((item) => item.id === id)) ||
-          typeof answer !== 'string' ||
-          !['a', 'b', 'c'].includes(answer),
+            : ccnaExamBank.some((item) => item.id === id)) || !validAnswer(id, answer),
       ))
   )
     return invalid();

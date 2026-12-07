@@ -75,7 +75,7 @@ export const networkPlans: Certification[] = [
         ['stp-deep', 'switching'],
         'Crie port-channel L2 e L3, configure root primary/secondary e compare funções/estados. Injete inconsistência de VLAN em um membro e analise a suspensão.',
         'Estado LACP, função das portas por VLAN e teste de falha/recuperação.',
-        'PortFast, root guard, loop guard e BPDU guard precisam de laboratórios individuais; não desabilite STP como correção.',
+        'Faça os quatro cenários internos de PortFast, root guard, loop guard e BPDU guard. Replique o ajuste em CLI compatível para praticar sintaxe e estados reais.',
         '2.1.c, 2.5',
       ),
       w(
@@ -105,7 +105,7 @@ export const networkPlans: Certification[] = [
         ['aaa-deep', 'acl', 'device-access', 'l2-security'],
         'Reaplique a ACL com deny antes do permit do Hub. Configure AAA de laboratório e teste acesso de emergência; isole testes de DHCP snooping, DAI, storm control, RA guard e port security.',
         'Matriz de permitidos/negados, contadores e plano de retorno; limites de cada proteção.',
-        'Os mecanismos L2 e AAA têm comportamento por plataforma; precisam de configurações reais revisadas.',
+        'As bancadas cobrem ACL, AAA e os cinco controles L2. Reproduza os ajustes e testes em plataforma compatível para praticar comandos e verificar diferenças de implementação.',
         '4.1, 4.6, 4.7',
       ),
       w(
@@ -145,7 +145,7 @@ export const networkPlans: Certification[] = [
         ['incidents', 'evidence'],
         'Refaça as topologias semanas 2–8 com endereços diferentes e falhas sorteadas por outra pessoa. Compare seu resultado com cada objetivo oficial. Reserve tempo para recuperação, sem apenas repetir respostas decoradas.',
         'Dossiê de configurações, evidência independente por domínio e lista de lacunas abertas.',
-        'Ainda não há simulado completo v2.0 calibrado; nenhuma porcentagem local é previsão de aprovação.',
+        'O simulado inclui respostas únicas e múltipla seleção. Use os erros para guiar a revisão; a prova oficial inclui outros tipos de item e a pontuação local não foi calibrada.',
         'Todos os cinco domínios',
       ),
     ],

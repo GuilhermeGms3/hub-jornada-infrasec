@@ -1,4 +1,5 @@
 import { networkServiceLabs } from './network-service-labs';
+import { networkProtectionLabs } from './network-protection-labs';
 import { caseFor, healthy, pair, type NetworkLab } from './network-lab-authoring';
 
 const dhcp = [
@@ -258,7 +259,10 @@ export const networkLabs: Record<number, NetworkLab | undefined> = {
 };
 
 export function labsForWeek(week: number): NetworkLab[] {
-  return [networkLabs[week], networkServiceLabs[week]].filter((lab): lab is NetworkLab =>
-    Boolean(lab),
-  );
+  return [
+    ...[networkLabs[week], networkServiceLabs[week]].filter((lab): lab is NetworkLab =>
+      Boolean(lab),
+    ),
+    ...(networkProtectionLabs[week as keyof typeof networkProtectionLabs] ?? []),
+  ];
 }

@@ -27,7 +27,7 @@ test('catálogo recupera as certificações, filtra Fortinet e trata busca vazia
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/#/certificacoes');
-  await expect(page.locator('.cert-grid > section')).toHaveCount(16);
+  await expect(page.locator('.cert-grid > section')).toHaveCount(certifications.length);
   await expect(page.locator('.global-sidebar nav a')).toHaveCount(29);
   await page.getByLabel('Área', { exact: true }).selectOption('Fortinet');
   await expect(page.locator('.cert-grid > section')).toHaveCount(7);
@@ -75,7 +75,7 @@ test('CCNA percorre semanas específicas e mantém matriz v2.0 com lacunas hones
     ).toBeVisible();
     if (n < 12) await page.getByRole('link', { name: `Semana ${n + 1} →`, exact: true }).click();
   }
-  await expect(page.locator('main')).toContainText('Ainda não há simulado completo v2.0 calibrado');
+  await expect(page.locator('main')).toContainText('a pontuação local não foi calibrada');
 });
 
 test('aula, recuperação, leitura e histórico persistem sem aprovar avaliação', async ({ page }) => {

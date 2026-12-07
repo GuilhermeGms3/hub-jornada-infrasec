@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { pages, canonicalRoute } from '../src/platform/catalog';
+import { certifications } from '../src/certifications/catalog';
 
 test('Hoje, Redes e R01 são uma plataforma nativa com retomada real', async ({ page }) => {
   const errors: string[] = [];
@@ -58,7 +59,7 @@ test('as 29 responsabilidades têm destino sem anunciar aulas inexistentes', asy
         page.getByRole('link', { name: new RegExp(`Abrir ${item.name}`) }),
       ).toHaveAttribute('href', new RegExp(`hub-estudos-infrasec.html#${item.hash}$`));
     } else if (['certificacoes', 'certificacoes-pratica'].includes(item.hash)) {
-      await expect(page.locator('.cert-grid > section')).toHaveCount(16);
+      await expect(page.locator('.cert-grid > section')).toHaveCount(certifications.length);
       await expect(page.locator('main')).toContainText('CCNA 2.0');
     }
   }

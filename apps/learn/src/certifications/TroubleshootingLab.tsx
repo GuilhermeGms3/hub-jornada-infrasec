@@ -18,6 +18,7 @@ export function TroubleshootingLab({
 }) {
   const [selected, setSelected] = useState(0);
   const [run, setRun] = useState(0);
+  const [challenge, setChallenge] = useState(false);
   return (
     <section className="worked-example" aria-label={title}>
       <h3>{title}</h3>
@@ -35,12 +36,24 @@ export function TroubleshootingLab({
           ))}
         </select>
       </label>
+      <label className="option">
+        <input
+          type="checkbox"
+          checked={challenge}
+          onChange={(e) => {
+            setChallenge(e.target.checked);
+            setRun(run + 1);
+          }}
+        />
+        Desafio sem dicas (reinicia o caso)
+      </label>
       <button onClick={() => setRun(run + 1)}>Reiniciar caso</button>
       <TroubleshootingCase
         key={selected + ':' + run}
         scenario={cases[selected]}
         controls={controls}
         probes={probes}
+        challenge={challenge}
         onResolved={onResolved}
       />
     </section>
@@ -51,11 +64,13 @@ function TroubleshootingCase({
   scenario,
   controls,
   probes,
+  challenge,
   onResolved,
 }: {
   scenario: LabScenario;
   controls: LabControl[];
   probes: LabProbe[];
+  challenge: boolean;
   onResolved?: (id: string) => void;
 }) {
   const [config, setConfig] = useState(scenario.initial);
@@ -64,13 +79,28 @@ function TroubleshootingCase({
   const [cause, setCause] = useState('');
   const [diagnosis, setDiagnosis] = useState<'idle' | 'wrong' | 'right'>('idle');
   const [change, setChange] = useState('');
+  const [command, setCommand] = useState('');
   const [result, setResult] = useState('');
   const diagnosing = diagnosis !== 'right';
+  const commandStep = challenge ? scenario.command : undefined;
   const deviations = controls.filter(
     (control) => config[control.id] !== scenario.initial[control.id],
   );
 
   function apply() {
+    if (commandStep) {
+      const normalize = (value: string) => value.trim().toLowerCase().replace(/\s+/g, ' ');
+      if (normalize(command) !== normalize(commandStep.expected)) {
+        setResult(
+          'Comando diferente do esperado nesta bancada. Confira o modo e use a forma completa.',
+        );
+        return;
+      }
+      setConfig({ ...config, [scenario.diagnosis]: commandStep.expected });
+      setAfter({});
+      setResult('');
+      return;
+    }
     const control = controls.find((item) => item.id === change);
     if (!control) return;
     const next = control.values.find((value) => value !== config[control.id]);
@@ -101,7 +131,7 @@ function TroubleshootingCase({
       <p>{scenario.symptom}</p>
       {!diagnosing && (
         <>
-          <p role="status">{scenario.explanation}</p>
+          {!challenge && <p role="status">{scenario.explanation}</p>}
           <details>
             <summary>Consultar evidências anteriores</summary>
             {Object.entries(before).map(([id, output]) => (
@@ -109,18 +139,32 @@ function TroubleshootingCase({
             ))}
           </details>
           <h4>3. Aplique uma alteração</h4>
-          <label>
-            Ajuste de configuração
-            <select value={change} onChange={(e) => setChange(e.target.value)}>
-              <option value="">Escolha um ajuste</option>
-              {controls.map((control) => (
-                <option key={control.id} value={control.id}>
-                  {control.label} → {control.values.find((value) => value !== config[control.id])}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button disabled={!change} onClick={apply}>
+          {commandStep ? (
+            <label>
+              Comando de configuração
+              <span>{commandStep.context}</span>
+              <input
+                type="text"
+                autoComplete="off"
+                spellCheck={false}
+                value={command}
+                onChange={(event) => setCommand(event.target.value)}
+              />
+            </label>
+          ) : (
+            <label>
+              Ajuste de configuração
+              <select value={change} onChange={(e) => setChange(e.target.value)}>
+                <option value="">Escolha um ajuste</option>
+                {controls.map((control) => (
+                  <option key={control.id} value={control.id}>
+                    {control.label} → {control.values.find((value) => value !== config[control.id])}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <button disabled={commandStep ? !command.trim() : !change} onClick={apply}>
             Aplicar alteração
           </button>
           {deviations.length > 0 && (
@@ -178,7 +222,7 @@ function TroubleshootingCase({
           >
             Confirmar diagnóstico
           </button>
-          {!scenario.evidence.every((id) => Object.hasOwn(before, id)) && (
+          {!challenge && !scenario.evidence.every((id) => Object.hasOwn(before, id)) && (
             <p>
               Para confirmar, colete{' '}
               {scenario.evidence
@@ -196,13 +240,15 @@ function TroubleshootingCase({
         </>
       ) : (
         <>
-          <p>
-            Após alterar, execute{' '}
-            {scenario.verify
-              .map((id) => probes.find((probe) => probe.id === id)?.label.toLowerCase())
-              .join(' e ')}
-            .
-          </p>
+          {!challenge && (
+            <p>
+              Após alterar, execute{' '}
+              {scenario.verify
+                .map((id) => probes.find((probe) => probe.id === id)?.label.toLowerCase())
+                .join(' e ')}
+              .
+            </p>
+          )}
           <button
             disabled={
               !deviations.length || !scenario.verify.every((id) => Object.hasOwn(after, id))
@@ -212,6 +258,7 @@ function TroubleshootingCase({
             Verificar recuperação
           </button>
           {result && <p role="status">{result}</p>}
+          {challenge && result.startsWith('Caso resolvido') && <p>{scenario.explanation}</p>}
         </>
       )}
     </>
