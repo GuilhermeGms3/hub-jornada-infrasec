@@ -4,7 +4,7 @@ import { saveLabResult } from './model';
 import type { LabCheck, LabCorrection, LabId } from './lab-records';
 
 const maxBytes = 160_000;
-type Field = { label: string; extension: '.json' | '.txt' | '.cfg' };
+type Field = { label: string; extension: '.json' | '.txt' | '.cfg'; alternateExtension?: '.txt' };
 type LoadedFile = { name: string; text: string };
 type ReadState = { loading: true } | { error: string } | LoadedFile;
 
@@ -40,12 +40,19 @@ export function LabEvidenceImport({
       );
       return;
     }
+    const field = fields[index];
+    const extensions = [
+      field.extension,
+      ...(field.alternateExtension ? [field.alternateExtension] : []),
+    ];
     if (
-      !file.name.toLowerCase().endsWith(fields[index].extension) ||
+      !extensions.some((extension) => file.name.toLowerCase().endsWith(extension)) ||
       !file.size ||
       file.size > maxBytes
     ) {
-      update(index, { error: `Escolha um ${fields[index].extension} com conteúdo e até 160 kB.` });
+      update(index, {
+        error: `Escolha um arquivo ${extensions.join(' ou ')} com conteúdo e até 160 kB.`,
+      });
       return;
     }
     update(index, { loading: true });
@@ -99,7 +106,7 @@ export function LabEvidenceImport({
                 {field.label}
                 <input
                   type="file"
-                  accept={field.extension}
+                  accept={[field.extension, field.alternateExtension].filter(Boolean).join(',')}
                   onChange={(event) => void load(index, event.target.files?.[0])}
                 />
               </label>

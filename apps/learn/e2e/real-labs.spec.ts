@@ -7,7 +7,7 @@ test('Packet Tracer importa uma exportação de configuração e retoma a corre�
   const lab = page.getByRole('region', { name: 'DHCP para uma LAN nova', exact: true });
   await lab.getByText('Montar no Packet Tracer e importar evidências', { exact: true }).click();
   await lab.getByLabel('R1 · Running Config exportada').setInputFiles({
-    name: 'R1.cfg',
+    name: 'R1-running-config.cfg.txt',
     mimeType: 'text/plain',
     buffer: Buffer.from(
       'hostname R1\nip dhcp excluded-address 192.0.2.1 192.0.2.20\nip dhcp pool LAN\n network 192.0.2.0 255.255.255.0\n default-router 192.0.2.1\n dns-server 203.0.113.53\n!\ninterface GigabitEthernet0/0\n ip address 192.0.2.1 255.255.255.0\n!\nend\n',

@@ -86,6 +86,7 @@ export function RealBuildPractice({
     ? packetDevices(lab).map((device) => ({
         label: `${device} · Running Config exportada`,
         extension: '.cfg' as const,
+        alternateExtension: '.txt' as const,
       }))
     : [{ label: 'JSON do coletor Azure', extension: '.json' as const }];
   return (
@@ -110,8 +111,8 @@ export function RealBuildPractice({
             ))}
           <p>
             Salve o .pkt para retomar a topologia. Em cada equipamento, abra Config → Global →
-            Settings → Running Config → Export e salve como .cfg, com o hostname indicado. Se o
-            diálogo oferecer extensão automática, informe o nome com .cfg.
+            Settings → Running Config → Export. Selecione no Hub o arquivo gerado pelo simulador,
+            seja .txt ou .cfg, com o hostname indicado.
           </p>
           <p>
             A configuração exportada comprova os comandos. Ping, concessão de um PC, vizinhança

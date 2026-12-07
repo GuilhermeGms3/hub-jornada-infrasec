@@ -28,7 +28,7 @@ executar Cisco IOS ou provisionar recursos do Azure.
 
 Os mesmos onze exercícios têm o painel **Montar no Packet Tracer/Azure e
 importar evidências**. No Packet Tracer, monte a topologia e selecione os
-arquivos .cfg exportados pelo botão Running Config de cada dispositivo.
+arquivos .txt ou .cfg exportados pelo botão Running Config de cada dispositivo.
 No Azure, monte no Portal e gere o JSON com
 **labs/az104/Collect-Az104Evidence.ps1**. O script consulta a assinatura de
 estudo ativa, sem criar recursos. O Hub guarda somente a última correção,

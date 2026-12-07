@@ -2,6 +2,8 @@
 
 ## Evidências dos onze labs externos
 
+- DHCP em Packet Tracer 9.0.0 validado com 2911, 2960 e PC: concessão 192.0.2.21/24, gateway 192.0.2.1 e DNS 203.0.113.53. Running Config exportada diretamente e aprovada em 3/3 critérios no Hub, persistindo após recarga. O diálogo desta versão anexa .txt mesmo se o nome terminar em .cfg; o seletor agora aceita ambas as extensões nos labs externos CCNA.
+
 - As 11 bancadas de configuração incluem roteiro guiado externo e importação local. Packet Tracer usa Running Config .cfg por equipamento; .pkt é para retomada no simulador. Azure usa o coletor PowerShell em labs/az104 e JSON versão 1.
 - A correção salva critérios de configuração no backup existente; arquivos brutos e identificadores da assinatura não são gravados no Hub. Estado operacional é observado na bancada.
 - Validação: 176 Vitest, 84 testes de navegador, lint e builds; coletor de rede validado com respostas controladas e rejeição de outra assinatura ativa. Packet Tracer instalado abriu no login Cisco; Azure CLI e assinatura autenticada indisponíveis. Execução com fontes reais pendente.
