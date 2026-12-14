@@ -13,6 +13,7 @@ import { labIds, labLocations } from './lab-records';
 import { realLabs, type RealLabId } from './real-lab-catalog';
 import { ccnaEvidence, ccnaChecks, correctCcnaEvidence } from './ccna-evidence';
 import { LabEvidenceImport } from './LabEvidenceImport';
+import { correctNocMission, nocMissionCriteria, nocMissionId } from './noc-mission-evidence';
 import { KcnaLocalLab } from './KcnaLocalLab';
 import { CcnaSupport, SubnetTrainer, RoomLab } from './Intensive';
 import { NodeFailureLab, ServiceEndpointsLab } from './KcnaLab';
@@ -215,7 +216,9 @@ function Overview({ cert, store }: { cert: Certification; store: LearningStore }
                   ? 'Falha de nó'
                   : legacyId === 'kcna-service'
                     ? 'Service sem endpoints'
-                    : ccnaEvidence[legacyId].title;
+                    : legacyId === nocMissionId
+                      ? 'Missão NOC · Falha de rota'
+                      : ccnaEvidence[legacyId].title;
               return (
                 <li key={id}>
                   <a href={certificationHref(certId, week, lesson)}>{title}</a> ·{' '}
@@ -393,6 +396,27 @@ function Week({
         </>
       )}
       {cert.id === 'ccna' && <CcnaSupport week={week.number} />}
+      {cert.id === 'ccna' && week.number === 3 && (
+        <section className="available-unit">
+          <h2>Missão NOC · Falha de rota entre filial e matriz</h2>
+          <p>
+            Execute a missão no Docker, acompanhe a queda de acesso e confira a recuperação. Importe
+            o evidence.json. Use o incident.md como relatório do incidente.
+          </p>
+          <p>
+            <a href="https://github.com/GuilhermeGms3/network-operations-platform#missão-01--perda-de-acesso-após-mudança-de-rota">
+              Abrir instruções da missão no GitHub
+            </a>
+          </p>
+          <LabEvidenceImport
+            id={nocMissionId}
+            store={store}
+            fields={[{ label: 'Evidência da Missão NOC (evidence.json)', extension: '.json' }]}
+            criteria={nocMissionCriteria}
+            correct={([input]) => correctNocMission(input)}
+          />
+        </section>
+      )}
       {cert.id === 'az104' && <Az104FieldPractice week={week.number} />}
       {ccnaLab && (
         <section className="available-unit">
