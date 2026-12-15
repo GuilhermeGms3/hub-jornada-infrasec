@@ -1,7 +1,5 @@
 # Project Memory
 
-- Missão externa NOC 01 na semana 3 do CCNA. O repositório network-operations-platform provisiona a rede e exporta evidence.json v1. O Hub valida as sondagens e guarda somente os critérios no progresso existente.
-
 ## Evidências dos onze labs externos
 
 - DHCP em Packet Tracer 9.0.0 validado com 2911, 2960 e PC: concessão 192.0.2.21/24, gateway 192.0.2.1 e DNS 203.0.113.53. Running Config exportada diretamente e aprovada em 3/3 critérios no Hub, persistindo após recarga. O diálogo desta versão anexa .txt mesmo se o nome terminar em .cfg; o seletor agora aceita ambas as extensões nos labs externos CCNA.

@@ -32,6 +32,20 @@ end
 `;
 
 describe('bancadas externas', () => {
+  it('aceita uma correção da missão removida em backups anteriores', () => {
+    const backup = {
+      ...initialCertifications(),
+      labs: {
+        'noc-route-blackhole-01': {
+          version: 1,
+          at: '2026-12-14T19:20:00Z',
+          passed: [true, false, true, false],
+        },
+      },
+    };
+    expect(() => validateCertifications(backup)).not.toThrow();
+  });
+
   it('confere a exportação nativa por contexto e preserva a correção sem o arquivo', () => {
     const key = 'real-ccna-build-dhcp';
     const lab = realLabs.get(key)!;

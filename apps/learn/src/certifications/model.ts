@@ -88,7 +88,7 @@ export function saveLabResult(
 ): CertificationProgress {
   if (!labIds.includes(id)) throw new Error('Laboratório desconhecido.');
   const result: LabResult = { version: 1, at, passed };
-  validateLabResult(id, result);
+  validateLabResult(result, labCheckCount(id));
   return { ...progress, labs: { ...progress.labs, [id]: result } };
 }
 
@@ -108,7 +108,7 @@ export function recordBuildLab(
   return { ...progress, buildLabsSolved: [...(progress.buildLabsSolved ?? []), key] };
 }
 
-function validateLabResult(id: LabId, value: unknown) {
+function validateLabResult(value: unknown, expectedChecks: number) {
   const result = value as Partial<LabResult> | null;
   if (
     !result ||
@@ -120,7 +120,7 @@ function validateLabResult(id: LabId, value: unknown) {
     result.at.length > 32 ||
     !Number.isFinite(Date.parse(result.at)) ||
     !Array.isArray(result.passed) ||
-    result.passed.length !== labCheckCount(id) ||
+    result.passed.length !== expectedChecks ||
     result.passed.some((pass) => typeof pass !== 'boolean')
   ) {
     throw new Error('Correção de laboratório incompatível.');
@@ -172,10 +172,13 @@ export function validateCertifications(value: unknown): asserts value is Certifi
   )
     throw new Error('Progresso das bancadas AZ-104 incompatível.');
   if (value.labs !== undefined) {
-    object(value.labs, [...labIds]);
+    // Backups from the retired mission can still contain its last correction.
+    const retiredMission = 'noc-route-blackhole-01';
+    object(value.labs, [...labIds, retiredMission]);
     for (const id of labIds) {
-      if (Object.hasOwn(value.labs, id)) validateLabResult(id, value.labs[id]);
+      if (Object.hasOwn(value.labs, id)) validateLabResult(value.labs[id], labCheckCount(id));
     }
+    if (Object.hasOwn(value.labs, retiredMission)) validateLabResult(value.labs[retiredMission], 4);
   }
   const builds = value.buildLabsSolved;
   if (
