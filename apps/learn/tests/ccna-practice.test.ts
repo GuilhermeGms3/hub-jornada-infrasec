@@ -13,8 +13,28 @@ import {
   reviewCcnaAnswer,
   resolveCcnaLab,
 } from '../src/certifications/ccna-practice-model';
+import { ccnaFoundationBank } from '../src/certifications/ccna-foundation-bank';
 import { initialCertifications, validateCertifications } from '../src/certifications/model';
 import { labsForWeek } from '../src/certifications/network-labs';
+
+it('preserva as duas tentativas e valida o conjunto próprio do simulado de fundamentos', () => {
+  const at = '2026-12-31T18:00:00.000Z';
+  const full = finishCcnaExam(initialCcnaPractice(), {}, at);
+  const foundation = finishCcnaExam(full, {}, at, undefined, true);
+  expect(foundation.last).toEqual(full.last);
+  expect(examItems(foundation.foundationLast)).toEqual(ccnaFoundationBank);
+  const original = { ...initialCertifications(), ccnaPractice: foundation };
+  expect(() => validateCertifications(JSON.parse(JSON.stringify(original)))).not.toThrow();
+  expect(() =>
+    validateCertifications({
+      ...original,
+      ccnaPractice: {
+        ...foundation,
+        foundationLast: { ...foundation.foundationLast!, itemIds: ['v2-1'] },
+      },
+    }),
+  ).toThrow();
+});
 
 describe('CCNA practice', () => {
   it('mapeia a proporção por domínio e dá uma variante diferente a cada questão', () => {

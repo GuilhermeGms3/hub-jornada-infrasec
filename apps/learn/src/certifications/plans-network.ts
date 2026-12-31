@@ -22,7 +22,7 @@ export const networkPlans: Certification[] = [
     description:
       'Da conectividade do cliente à operação de redes. O roteiro prioriza configurar, diagnosticar e justificar resultados, acompanhando os cinco domínios da matriz v2.0.',
     prerequisites:
-      'Base de uso do computador. Comece pela R01 se IP, máscara e gateway ainda forem novos. Doze semanas são uma organização de estudo, não uma garantia de prazo partindo do zero.',
+      'Base de uso do computador. A Semana 1 começa com sua primeira LAN e os conceitos de IP, máscara e gateway. A unidade R01 oferece exercícios extras desses fundamentos.',
     officialRequirements:
       'Aprovação no exame oficial 200-301. As atividades locais não concedem certificação nem predizem a nota.',
     source:
@@ -32,7 +32,7 @@ export const networkPlans: Certification[] = [
         1,
         'Percurso do pacote e diagnóstico do cliente',
         'Separar enlace, configuração IP, resolução de nomes e serviço; interpretar o alcance de cada teste.',
-        ['packet-life', 'connectivity', 'physical'],
+        ['ccna-first-lan', 'ccna-ethernet-arp', 'packet-life', 'connectivity', 'physical'],
         'Estude R01–R03. Compare um cliente saudável com um sem gateway, outro com DNS indisponível e outro com ICMP filtrado. No Packet Tracer, monte dois hosts e um switch e teste a mesma sub-rede.',
         'Tabela sintoma → teste → observação → limite; configuração e teste antes/depois.',
         'Ainda são necessários laboratórios de clientes macOS/Linux e diagnóstico físico com contadores reais.',
@@ -42,7 +42,7 @@ export const networkPlans: Certification[] = [
         2,
         'IPv4, subnetting e DHCPv4',
         'Calcular intervalos e VLSM e distinguir erro de prefixo, esgotamento de pool e problema de relay.',
-        ['subnet-28', 'subnetting', 'dhcp'],
+        ['ccna-vlsm-aplicado', 'subnet-28', 'subnetting', 'dhcp'],
         'Divida 192.168.10.0/24 em setores de 100, 50, 20 e 10 hosts. No IOS de laboratório, configure servidor e relay DHCP; quebre o helper e compare mensagens e concessões.',
         'Plano sem sobreposição; broadcasts; captura DORA; divergência do helper e validação após correção.',
         'O caso interno de cálculo não substitui configuração e troubleshooting DHCP cliente/servidor/relay no IOS.',

@@ -56,7 +56,9 @@ test('CCNA importa TXT e retoma a última correção pela certificação', async
     mimeType: 'application/json',
     buffer: Buffer.from('{}'),
   });
-  await expect(lab.getByText('Escolha um .txt com conteúdo e até 160 kB.')).toBeVisible();
+  await expect(lab.getByRole('status')).toHaveText(
+    'Escolha um arquivo .txt com conteúdo e até 160 kB.',
+  );
   await file.setInputFiles({
     name: 'ospf.txt',
     mimeType: 'text/plain',

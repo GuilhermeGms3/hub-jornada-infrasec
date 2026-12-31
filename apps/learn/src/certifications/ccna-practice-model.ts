@@ -1,15 +1,20 @@
 import { ccnaDomainCounts, ccnaExamBank, ccnaQuestionPool } from './ccna-exam-bank';
+import { ccnaFoundationBank } from './ccna-foundation-bank';
 import { labsForWeek } from './network-labs';
 
 export type ExamAnswers = Record<string, string>;
+type ExamAttempt = { at: string; answers: ExamAnswers; itemIds?: string[] };
 export type CcnaPracticeProgress = {
   version: 1;
-  last?: { at: string; answers: ExamAnswers; itemIds?: string[] };
+  last?: ExamAttempt;
+  foundationLast?: ExamAttempt;
   pending: string[];
   solvedLabs: string[];
 };
 
-const items = new Map(ccnaQuestionPool.map((item) => [item.id, item]));
+const allItems = [...ccnaQuestionPool, ...ccnaFoundationBank];
+const items = new Map(allItems.map((item) => [item.id, item]));
+const foundationIds = new Set(ccnaFoundationBank.map((item) => item.id));
 const caseIds = Array.from({ length: 12 }, (_, i) => labsForWeek(i + 1)).flatMap((labs) =>
   labs.flatMap((lab) => lab.cases.map((c) => c.id)),
 );
@@ -19,7 +24,7 @@ export const initialCcnaPractice = (): CcnaPracticeProgress => ({
   solvedLabs: [],
 });
 
-export function examItems(attempt?: CcnaPracticeProgress['last']) {
+export function examItems(attempt?: ExamAttempt) {
   return attempt?.itemIds ? attempt.itemIds.map((id) => items.get(id)!) : ccnaExamBank;
 }
 
@@ -28,25 +33,31 @@ export function finishCcnaExam(
   answers: ExamAnswers,
   at: string,
   itemIds?: string[],
+  foundation = false,
 ): CcnaPracticeProgress {
-  const selectedIds = new Set(itemIds ?? ccnaExamBank.map((item) => item.id));
-  const missed = ccnaQuestionPool
+  const ids = foundation ? ccnaFoundationBank.map((item) => item.id) : itemIds;
+  const selectedIds = new Set(ids ?? ccnaExamBank.map((item) => item.id));
+  const missed = allItems
     .filter((item) => selectedIds.has(item.id) && answers[item.id] !== item.exam.correct)
     .map((item) => item.id);
   // A new exam can add review work. An open review requires a separate correct variant.
   return {
     ...progress,
-    last: {
+    [foundation ? 'foundationLast' : 'last']: {
       at,
       answers: Object.fromEntries(Object.entries(answers).filter(([id]) => selectedIds.has(id))),
-      ...(itemIds ? { itemIds: [...itemIds] } : {}),
+      ...(ids ? { itemIds: [...ids] } : {}),
     },
     pending: [...new Set([...progress.pending, ...missed])],
   };
 }
 
-export function nextCcnaReview(progress: CcnaPracticeProgress) {
-  const queued = progress.pending.map((id) => items.get(id)!);
+export function ccnaReviewQueue(progress: CcnaPracticeProgress, foundation = false) {
+  return progress.pending.filter((id) => foundationIds.has(id) === foundation);
+}
+
+export function nextCcnaReview(progress: CcnaPracticeProgress, foundation = false) {
+  const queued = ccnaReviewQueue(progress, foundation).map((id) => items.get(id)!);
   const byObjective = new Map<string, number>();
   for (const item of queued)
     byObjective.set(item.objective, (byObjective.get(item.objective) ?? 0) + 1);
@@ -85,11 +96,17 @@ function idList(value: unknown, known: (id: string) => boolean, max: number) {
     value.every((id) => typeof id === 'string' && known(id))
   );
 }
-function validExamItemIds(value: unknown): value is string[] {
+function validExamItemIds(value: unknown, foundation: boolean): value is string[] {
+  if (foundation)
+    return (
+      idList(value, (id) => foundationIds.has(id), foundationIds.size) &&
+      Array.isArray(value) &&
+      value.length === foundationIds.size
+    );
   if (
     !Array.isArray(value) ||
     value.length !== ccnaExamBank.length ||
-    !idList(value, (id) => items.has(id), ccnaExamBank.length)
+    !idList(value, (id) => items.has(id) && !foundationIds.has(id), ccnaExamBank.length)
   )
     return false;
   return ccnaDomainCounts.every(
@@ -115,6 +132,26 @@ function validAnswer(id: string, answer: unknown) {
   );
 }
 
+function validAttempt(last: unknown, foundation: boolean) {
+  if (last === undefined) return true;
+  if (
+    !isObject(last) ||
+    Object.keys(last).some((key) => key !== 'at' && key !== 'answers' && key !== 'itemIds') ||
+    typeof last.at !== 'string' ||
+    last.at.length > 32 ||
+    !Number.isFinite(Date.parse(last.at)) ||
+    ((foundation || last.itemIds !== undefined) && !validExamItemIds(last.itemIds, foundation)) ||
+    !isObject(last.answers)
+  )
+    return false;
+  const allowed = new Set(
+    Array.isArray(last.itemIds) ? last.itemIds : ccnaExamBank.map((item) => item.id),
+  );
+  return Object.entries(last.answers).every(
+    ([id, answer]) => allowed.has(id) && validAnswer(id, answer),
+  );
+}
+
 export function validateCcnaPractice(value: unknown) {
   const invalid = () => {
     throw new Error('Progresso da prática CCNA incompatível.');
@@ -122,27 +159,13 @@ export function validateCcnaPractice(value: unknown) {
   if (
     !isObject(value) ||
     value.version !== 1 ||
-    Object.keys(value).some((key) => !['version', 'last', 'pending', 'solvedLabs'].includes(key)) ||
+    Object.keys(value).some(
+      (key) => !['version', 'last', 'foundationLast', 'pending', 'solvedLabs'].includes(key),
+    ) ||
     !idList(value.pending, (id) => items.has(id), items.size) ||
-    !idList(value.solvedLabs, (id) => caseIds.includes(id), caseIds.length)
-  )
-    return invalid();
-  const last = value.last;
-  if (
-    last !== undefined &&
-    (!isObject(last) ||
-      Object.keys(last).some((key) => key !== 'at' && key !== 'answers' && key !== 'itemIds') ||
-      typeof last.at !== 'string' ||
-      last.at.length > 32 ||
-      !Number.isFinite(Date.parse(last.at)) ||
-      (last.itemIds !== undefined && !validExamItemIds(last.itemIds)) ||
-      !isObject(last.answers) ||
-      Object.entries(last.answers).some(
-        ([id, answer]) =>
-          !(Array.isArray(last.itemIds)
-            ? last.itemIds.includes(id)
-            : ccnaExamBank.some((item) => item.id === id)) || !validAnswer(id, answer),
-      ))
+    !idList(value.solvedLabs, (id) => caseIds.includes(id), caseIds.length) ||
+    !validAttempt(value.last, false) ||
+    !validAttempt(value.foundationLast, true)
   )
     return invalid();
 }

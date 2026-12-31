@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { LearningStore } from '../app/useLearning';
 import { ccnaExamBank, selectCcnaExam } from './ccna-exam-bank';
+import { ccnaFoundationBank } from './ccna-foundation-bank';
 import { certificationHref } from './catalog';
 import {
   examItems,
+  ccnaReviewQueue,
   finishCcnaExam,
   initialCcnaPractice,
   nextCcnaReview,
@@ -72,14 +74,23 @@ function Choices({
   );
 }
 
-const duration = 30 * 60 * 1000;
-function ExamSession({ store, onFinish }: { store: LearningStore; onFinish: () => void }) {
+function ExamSession({
+  store,
+  foundation,
+  onFinish,
+}: {
+  store: LearningStore;
+  foundation: boolean;
+  onFinish: () => void;
+}) {
   const [order] = useState(() =>
-    shuffled(selectCcnaExam(store.envelope.certifications?.ccnaPractice?.last?.itemIds)).map(
-      (item) => ({ item, options: shuffled(item.exam.options) }),
-    ),
+    shuffled(
+      foundation
+        ? ccnaFoundationBank
+        : selectCcnaExam(store.envelope.certifications?.ccnaPractice?.last?.itemIds),
+    ).map((item) => ({ item, options: shuffled(item.exam.options) })),
   );
-  const [deadline] = useState(() => Date.now() + duration);
+  const [deadline] = useState(() => Date.now() + (foundation ? 15 : 30) * 60 * 1000);
   const [now, setNow] = useState(Date.now);
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<ExamAnswers>({});
@@ -98,6 +109,7 @@ function ExamSession({ store, onFinish }: { store: LearningStore; onFinish: () =
           answers,
           new Date().toISOString(),
           order.map(({ item }) => item.id),
+          foundation,
         ),
       }));
       onFinish();
@@ -146,22 +158,36 @@ function ExamSession({ store, onFinish }: { store: LearningStore; onFinish: () =
   );
 }
 
-export function CcnaExam({ store }: { store: LearningStore }) {
+export function CcnaExam({
+  store,
+  foundation = false,
+}: {
+  store: LearningStore;
+  foundation?: boolean;
+}) {
   const [running, setRunning] = useState(false);
-  const last = store.envelope.certifications?.ccnaPractice?.last;
+  const progress = store.envelope.certifications?.ccnaPractice;
+  const last = foundation ? progress?.foundationLast : progress?.last;
   const answeredItems = examItems(last);
   const domains = [1, 2, 3, 4, 5];
   return (
     <section className="available-unit" aria-label="Simulado CCNA">
-      <h2>Simulado autoral CCNA</h2>
-      <p>
-        20 questões em 30 minutos, com 5/5/4/4/2 por domínio. Cada domínio inclui múltipla seleção,
-        corrigida pelo conjunto completo de opções. O sorteio prioriza questões diferentes da última
-        tentativa. A tentativa é salva ao corrigir; sair durante a prova encerra a sessão em
-        andamento.
-      </p>
+      <h2>{foundation ? 'Simulado de fundamentos CCNA' : 'Simulado autoral CCNA'}</h2>
+      {foundation ? (
+        <p>
+          Dez questões inéditas em 15 minutos sobre as semanas 1 e 2. O resultado é salvo quando
+          você encerra e corrige. Erros e respostas em branco entram na revisão com outros cenários.
+        </p>
+      ) : (
+        <p>
+          20 questões em 30 minutos, com 5/5/4/4/2 por domínio. Cada domínio inclui múltipla
+          seleção, corrigida pelo conjunto completo de opções. O sorteio prioriza questões
+          diferentes da última tentativa. A tentativa é salva ao corrigir; sair durante a prova
+          encerra a sessão em andamento.
+        </p>
+      )}
       {running ? (
-        <ExamSession store={store} onFinish={() => setRunning(false)} />
+        <ExamSession store={store} foundation={foundation} onFinish={() => setRunning(false)} />
       ) : (
         <>
           <button onClick={() => setRunning(true)}>
@@ -175,23 +201,25 @@ export function CcnaExam({ store }: { store: LearningStore }) {
                 /{answeredItems.length} acertos · {new Date(last.at).toLocaleString('pt-BR')}
                 {store.locked ? ' · sessão sem gravação local' : ''}
               </p>
-              <ul>
-                {domains.map((domain) => {
-                  const domainItems = answeredItems.filter((item) =>
-                    item.objective.startsWith(domain + '.'),
-                  );
-                  return (
-                    <li key={domain}>
-                      Domínio {domain} ·{' '}
-                      {
-                        domainItems.filter((item) => last.answers[item.id] === item.exam.correct)
-                          .length
-                      }
-                      /{domainItems.length}
-                    </li>
-                  );
-                })}
-              </ul>
+              {!foundation && (
+                <ul>
+                  {domains.map((domain) => {
+                    const domainItems = answeredItems.filter((item) =>
+                      item.objective.startsWith(domain + '.'),
+                    );
+                    return (
+                      <li key={domain}>
+                        Domínio {domain} ·{' '}
+                        {
+                          domainItems.filter((item) => last.answers[item.id] === item.exam.correct)
+                            .length
+                        }
+                        /{domainItems.length}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
               <details>
                 <summary>Ver correção das questões</summary>
                 {answeredItems.map((item) => (
@@ -235,10 +263,16 @@ export function CcnaExam({ store }: { store: LearningStore }) {
   );
 }
 
-export function CcnaReview({ store }: { store: LearningStore }) {
+export function CcnaReview({
+  store,
+  foundation = false,
+}: {
+  store: LearningStore;
+  foundation?: boolean;
+}) {
   const progress = store.envelope.certifications?.ccnaPractice ?? initialCcnaPractice();
   const [feedback, setFeedback] = useState<{ item: Item; correct: boolean }>();
-  const item = nextCcnaReview(progress);
+  const item = nextCcnaReview(progress, foundation);
   return (
     <section className="available-unit" aria-label="Revisão pelos erros">
       <h2>Revisão pelos erros</h2>
@@ -258,8 +292,8 @@ export function CcnaReview({ store }: { store: LearningStore }) {
       ) : item ? (
         <>
           <p>
-            {progress.pending.length} pendência(s). Objetivo {item.objective}. Resolva uma questão
-            diferente daquela do simulado.
+            {ccnaReviewQueue(progress, foundation).length} pendência(s). Objetivo {item.objective}.
+            Resolva uma questão diferente daquela do simulado.
           </p>
           <ReviewItem
             key={item.id}
@@ -280,7 +314,7 @@ export function CcnaReview({ store }: { store: LearningStore }) {
         </>
       ) : (
         <p>
-          {progress.last
+          {(foundation ? progress.foundationLast : progress.last)
             ? 'Sem pendências nesta fila. Você pode refazer o simulado.'
             : 'Conclua um simulado para receber revisão a partir dos erros e das questões em branco.'}
         </p>

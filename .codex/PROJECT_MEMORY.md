@@ -1,5 +1,12 @@
 # Project Memory
 
+## CCNA do zero e acervo local
+
+- Semanas 1 e 2 agora têm três aulas próprias em português (primeira LAN, Ethernet/ARP e VLSM) e três bancadas (LAN inicial, duas LANs e /27+/28). As evidências de Running Config usam o mesmo armazenamento das bancadas externas.
+- O navegador confere nome, tamanho e SHA-256 dos três .pkt complementares escolhidos pelo aluno. A integração não distribui cópias do acervo. A topologia avaliada tem parâmetros próprios do Hub.
+- Simulado de fundamentos com 10 questões e 10 variantes autorais, sem dumps. Campo opcional `ccnaPractice.foundationLast`; fila por modalidade e histórico legado preservado.
+- Verificação: 177 testes Vitest, 149 Playwright da raiz, 85 da suíte React na primeira execução e o teste restante aprovado após atualizar uma mensagem antiga no teste. Os três .pkt reais passaram na conferência pelo Chromium. As novas correções foram testadas com configurações de referência; falta executar os três cenários no simulador.
+
 ## Evidências dos onze labs externos
 
 - DHCP em Packet Tracer 9.0.0 validado com 2911, 2960 e PC: concessão 192.0.2.21/24, gateway 192.0.2.1 e DNS 203.0.113.53. Running Config exportada diretamente e aprovada em 3/3 critérios no Hub, persistindo após recarga. O diálogo desta versão anexa .txt mesmo se o nome terminar em .cfg; o seletor agora aceita ambas as extensões nos labs externos CCNA.

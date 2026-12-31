@@ -1,10 +1,12 @@
 import { advancedLessons } from './lessons-advanced';
+import { ccnaFoundationLessons } from './lessons-ccna-foundation';
 import { intensiveLessons } from './lessons-intensive';
 import { lesson as l } from './authoring';
 const cisco =
   'https://learningcontent.cisco.com/documents/marketing/exam-topics/200-301_CCNA_v2.0_Exam_Topics_PDF.pdf';
 const rfc = 'https://www.rfc-editor.org/rfc/rfc2131';
 export const networkLessons = [
+  ...ccnaFoundationLessons,
   ...intensiveLessons,
   ...advancedLessons,
   l(

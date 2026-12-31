@@ -6,7 +6,7 @@
 
 **Guia de certificações** agora abre 17 roteiros próprios de 12 semanas: CCNA v2.0,
 Fortinet NSE 1–7, AWS CLF-C02, AZ-900, AZ-104, SC-900, SC-200, SC-300, Security+, Linux Essentials
-e KCNA. São 102 aulas e casos internos em português, com exemplos e exercícios
+e KCNA. São 105 aulas e casos internos em português, com exemplos e exercícios
 comentados, com prática específica e caderno por semana. Leitura e respostas ficam
 na mesma cópia das unidades R01–R04. Não é necessário abrir MD/TXT para essas aulas.
 
@@ -15,6 +15,14 @@ Os roteiros indicam o aprofundamento ainda necessário. NSE 5 destaca SD-WAN Cor
 NSE 7 Secure Networking. Veja [entrega, reuso, validação e limites](docs/quality/CERTIFICATION_EXPANSION.md).
 
 ### CCNA intensivo e laboratório de monitoramento
+
+Comece o **CCNA do zero** nas semanas 1 e 2. Leia as aulas de LAN, Ethernet/ARP e
+VLSM; monte as três bancadas em modo guiado ou desafio. O painel do Packet
+Tracer identifica e confere os três .pkt complementares em
+`CCNA/Labs-Packet-Tracer` no seu acervo privado. A correção recebe a Running
+Config exportada da topologia proposta pelo Hub. Na Semana 2, faça o simulado
+de fundamentos com 10 questões inéditas e uma variante de revisão por erro
+ou resposta em branco. O resultado é salvo separadamente do simulado da Semana 12.
 
 As bancadas **Configuração do zero** aparecem após as aulas. No CCNA ficam nas
 semanas 2, 3, 4, 6, 7 e 8 (DHCP, rotas estáticas, VLAN/trunk/SVI, OSPFv2,

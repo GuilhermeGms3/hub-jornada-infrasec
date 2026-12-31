@@ -1,5 +1,26 @@
 [
   {
+    "id": "ccna-first-lan",
+    "title": "Sua primeira LAN: cabos, interfaces e endereços",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o2"
+  },
+  {
+    "id": "ccna-ethernet-arp",
+    "title": "Ethernet, ARP e o caminho do quadro",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o1"
+  },
+  {
+    "id": "ccna-vlsm-aplicado",
+    "title": "Do plano IPv4 à configuração: /27 e /28",
+    "version": "1.0",
+    "options": ["o1", "o2", "o3"],
+    "correct": "o2"
+  },
+  {
     "id": "packet-life",
     "title": "Vida de um pacote: ARP, Ethernet e cada salto",
     "version": "1.0",

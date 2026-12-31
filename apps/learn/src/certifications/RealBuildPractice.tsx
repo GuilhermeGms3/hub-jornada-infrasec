@@ -9,8 +9,21 @@ import {
   packetLabKind,
 } from './packet-tracer-evidence';
 import { realLabCriteria, realLabId } from './real-lab-catalog';
+import { CcnaLocalTopology } from './CcnaLocalTopology';
 
 const packetSetup: Record<string, string[]> = {
+  edge: [
+    'Coloque dois PCs, um switch 2960 e um roteador 2911. Use cabo automático nas três ligações. Abra a aba Desktop → IP Configuration nos PCs e configure os valores do enunciado.',
+    'Configure e habilite Gi0/0 de R1. Faça ping de PC-A para PC-B e para o gateway. Em Simulation, filtre ARP e ICMP e avance evento a evento. No switch, observe show mac address-table dynamic.',
+  ],
+  packet: [
+    'Ligue cada PC à interface indicada do 2911 com cabo automático. Configure IP, máscara e gateway em Desktop → IP Configuration. Habilite as duas interfaces de R1.',
+    'Faça ping primeiro para o gateway local e depois para o PC remoto. Em Simulation, compare o IP de destino e o MAC de destino antes e depois de R1. Faça o teste inverso e confira as redes conectadas em show ip route.',
+  ],
+  vlsm: [
+    'Anote tamanho, rede, primeiro e último host e broadcast de cada bloco. Ligue cada PC à interface indicada do 2911 com cabo automático. Configure os PCs no menu Desktop → IP Configuration com a máscara de sua própria LAN.',
+    'Depois de configurar R1, confira show ip route. Teste o gateway local em cada PC e depois o ping entre os PCs. Compare as máscaras configuradas com os intervalos que você calculou.',
+  ],
   dhcp: [
     'Projeto novo. Coloque um roteador 2911, um switch 2960 e um PC. Ligue Gi0/0 do roteador ao switch, e o PC a outra porta do switch. Use a opção de cabo automático.',
     'Configure R1. No PC, abra Desktop → IP Configuration e selecione DHCP. Confira faixa, máscara, gateway e DNS. No CLI de R1, use show ip dhcp binding; no PC, execute ping para o gateway.',
@@ -102,6 +115,7 @@ export function RealBuildPractice({
       )}
       {packet ? (
         <>
+          {mode === 'guided' && <CcnaLocalTopology kind={kind} />}
           {mode === 'guided' &&
             packetCommands(lab, mode).map(({ device, text }) => (
               <details key={device}>

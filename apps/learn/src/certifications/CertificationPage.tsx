@@ -8,7 +8,7 @@ import { Az104Review } from './Az104Review';
 import { TroubleshootingLab } from './TroubleshootingLab';
 import { BuildLab } from './BuildLab';
 import { buildLabsForWeek } from './build-labs';
-import { initialCcnaPractice, resolveCcnaLab } from './ccna-practice-model';
+import { ccnaReviewQueue, initialCcnaPractice, resolveCcnaLab } from './ccna-practice-model';
 import { labIds, labLocations } from './lab-records';
 import { realLabs, type RealLabId } from './real-lab-catalog';
 import { ccnaEvidence, ccnaChecks, correctCcnaEvidence } from './ccna-evidence';
@@ -161,6 +161,8 @@ function Catalog({ store, practice }: { store: LearningStore; practice: boolean 
 }
 
 function Overview({ cert, store }: { cert: Certification; store: LearningStore }) {
+  const practice = store.envelope.certifications?.ccnaPractice;
+  const pending = practice ? ccnaReviewQueue(practice).length : 0;
   const savedLabs = labIds.filter((id) => {
     const real = realLabs.get(id as RealLabId);
     const owner = real ? real.id.split('-')[0] : labLocations[id as keyof typeof labLocations][0];
@@ -228,11 +230,12 @@ function Overview({ cert, store }: { cert: Certification; store: LearningStore }
       )}
       {cert.id === 'ccna' && (
         <p className="actions">
+          <a className="button" href={certificationHref('ccna', 2)}>
+            Simulado de fundamentos · Semana 2
+          </a>
           <a className="button" href={certificationHref('ccna', 12)}>
             Simulado e revisão
-            {store.envelope.certifications?.ccnaPractice?.pending.length
-              ? ` · ${store.envelope.certifications.ccnaPractice.pending.length} pendências`
-              : ''}
+            {pending ? ` · ${pending} pendências` : ''}
           </a>
         </p>
       )}
@@ -346,6 +349,12 @@ function Week({
       {buildLabsForWeek(cert.id, week.number).map((lab) => (
         <BuildLab key={lab.id} lab={lab} store={store} />
       ))}
+      {cert.id === 'ccna' && week.number === 2 && (
+        <>
+          <CcnaExam key="foundation-exam" store={store} foundation />
+          <CcnaReview key="foundation-review" store={store} foundation />
+        </>
+      )}
       {labs.map((networkLab) => (
         <section
           className="available-unit"

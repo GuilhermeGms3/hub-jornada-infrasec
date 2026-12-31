@@ -1,6 +1,8 @@
 import { field, type BuildLabDefinition } from './build-lab-model';
+import { ccnaFoundationLabs } from './ccna-foundation-labs';
 
 export const ccnaBuildLabs: BuildLabDefinition[] = [
+  ...ccnaFoundationLabs,
   {
     id: 'ccna-build-dhcp',
     week: 2,

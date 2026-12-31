@@ -3,6 +3,15 @@ import type { LabCorrection } from './lab-records';
 
 type Target = [device: string, context?: string];
 const labTargets: Record<string, Record<string, Target>> = {
+  edge: { edge: ['R1', 'interface GigabitEthernet0/0'] },
+  packet: {
+    left: ['R1', 'interface GigabitEthernet0/0'],
+    right: ['R1', 'interface GigabitEthernet0/1'],
+  },
+  vlsm: {
+    left: ['R1', 'interface GigabitEthernet0/0'],
+    right: ['R1', 'interface GigabitEthernet0/1'],
+  },
   dhcp: {
     lan: ['R1', 'interface GigabitEthernet0/0'],
     exclude: ['R1'],
