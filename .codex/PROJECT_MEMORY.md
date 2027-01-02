@@ -2,6 +2,8 @@
 
 ## CCNA e Anki
 
+- O servidor local agora importa os .apkg da semana via Anki-Connect, confere os arquivos pelo SHA-256 do inventário e pula baralhos com a quantidade esperada. A consulta usa a coleção ativa e conta cartões respondidos pelo menos uma vez, pelo ID do baralho correspondente ao nome original. O importador aceita somente a origem loopback do Hub; os cartões autorais em .tsv mantêm a importação manual.
+- Nesta rodada passaram 177 Vitest, quatro Playwright direcionados, dois testes da ponte, lint e ambos os builds. Em coleção temporária com o motor real do Anki atrás de um adaptador de teste do protocolo, a Semana 2 importou quatro pacotes, a repetição pulou todos e uma resposta apareceu na contagem. O complemento no Anki Desktop do usuário ainda não foi testado.
 - As semanas 1–11 catalogam os 71 nomes .apkg do acervo local por assunto. A seção Revisão com Anki indica a pasta de importação e exporta 16 cartões autorais PT-BR em .tsv nas semanas 1–2. O Anki gerencia a revisão dos cartões e o Hub guarda seu próprio progresso.
 - Verificação: 530 arquivos presentes com os tamanhos inventariados. O motor do Anki importou os 71 pacotes originais (2.157 cartões) e os dois TSV autorais (16 cartões) em coleções temporárias. Passaram 177 testes unitários, 15 Playwright, lint e ambos os builds.
 

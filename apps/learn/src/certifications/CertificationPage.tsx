@@ -347,7 +347,7 @@ function Week({
             </li>
           ))}
       </ul>
-      {cert.id === 'ccna' && <CcnaAnkiReview week={week.number} />}
+      {cert.id === 'ccna' && <CcnaAnkiReview key={week.number} week={week.number} />}
       {buildLabsForWeek(cert.id, week.number).map((lab) => (
         <BuildLab key={lab.id} lab={lab} store={store} />
       ))}

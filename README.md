@@ -25,10 +25,18 @@ de fundamentos com 10 questões inéditas e uma variante de revisão por erro
 ou resposta em branco. O resultado é salvo separadamente do simulado da Semana 12.
 
 Na seção **Revisão com Anki**, as semanas 1–11 indicam os 71 pacotes .apkg
-por assunto. Selecione os pacotes na pasta local `CCNA/Flashcards-Anki` ao
-importar no Anki Desktop. As semanas 1 e 2 também exportam oito cartões autorais
-em português por semana em .tsv. No importador do Anki, use o tipo Básico e
-mapeie Frente e Verso. A agenda dos cartões é gerenciada pelo Anki.
+por assunto. Com o [Anki-Connect](https://ankiweb.net/shared/info/2055492159) instalado
+no Anki Desktop, abra seu perfil de estudo e use **Importar baralhos da semana**.
+**Consultar progresso no Anki** mostra quantos cartões de cada baralho já receberam
+ao menos uma resposta. Baralhos com a quantidade de cartões esperada são pulados
+na importação. O Hub identifica os baralhos pelos nomes originais do pacote.
+
+A integração usa `npm run dev` na raiz, no endereço local do Hub. O acervo padrão
+fica em `../InfraSec-Acervo` relativo ao repositório; se estiver em outro lugar,
+defina `INFRASEC_ACERVO_DIR` para a raiz do acervo antes de iniciar. Se o Anki-Connect
+já estiver protegido por chave, defina `INFRASEC_ANKI_API_KEY` no processo do servidor.
+As semanas 1 e 2 também exportam oito cartões autorais em português por semana
+em .tsv, com importação manual no Anki.
 
 As bancadas **Configuração do zero** aparecem após as aulas. No CCNA ficam nas
 semanas 2, 3, 4, 6, 7 e 8 (DHCP, rotas estáticas, VLAN/trunk/SVI, OSPFv2,
