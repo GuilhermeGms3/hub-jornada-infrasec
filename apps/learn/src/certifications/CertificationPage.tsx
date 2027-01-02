@@ -1,4 +1,5 @@
 import { CcnaExam, CcnaReview } from './CcnaExam';
+import { CcnaAnkiReview } from './CcnaAnkiReview';
 import { labsForWeek } from './network-labs';
 import { az104LabsForWeek } from './az104-labs';
 import { az104Lessons } from './az104-curriculum';
@@ -346,6 +347,7 @@ function Week({
             </li>
           ))}
       </ul>
+      {cert.id === 'ccna' && <CcnaAnkiReview week={week.number} />}
       {buildLabsForWeek(cert.id, week.number).map((lab) => (
         <BuildLab key={lab.id} lab={lab} store={store} />
       ))}

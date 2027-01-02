@@ -1,5 +1,10 @@
 # Project Memory
 
+## CCNA e Anki
+
+- As semanas 1–11 catalogam os 71 nomes .apkg do acervo local por assunto. A seção Revisão com Anki indica a pasta de importação e exporta 16 cartões autorais PT-BR em .tsv nas semanas 1–2. O Anki gerencia a revisão dos cartões e o Hub guarda seu próprio progresso.
+- Verificação: 530 arquivos presentes com os tamanhos inventariados. O motor do Anki importou os 71 pacotes originais (2.157 cartões) e os dois TSV autorais (16 cartões) em coleções temporárias. Passaram 177 testes unitários, 15 Playwright, lint e ambos os builds.
+
 ## CCNA do zero e acervo local
 
 - Semanas 1 e 2 agora têm três aulas próprias em português (primeira LAN, Ethernet/ARP e VLSM) e três bancadas (LAN inicial, duas LANs e /27+/28). As evidências de Running Config usam o mesmo armazenamento das bancadas externas.
